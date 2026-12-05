@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useWireframe } from "@/lib/wireframe-context"
 import { apiFetch, ApiError } from "@/lib/api"
+import { generarOrdenMeritoPdf } from "@/lib/orden-merito-pdf"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,7 +32,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Search, Printer, AlertCircle, Medal, Clock, XCircle, AlertTriangle, CheckCircle2 } from "lucide-react"
+import { Search, Printer, AlertCircle, Medal, Clock, XCircle, AlertTriangle } from "lucide-react"
+import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 
 // Alineado con diagramaSecuenciaCU028.puml y DiagramaDeClases.puml:
@@ -89,7 +91,6 @@ export function OrdenMeritoScreen() {
 
   const [showReporte, setShowReporte] = useState(false)
   const [showErrorSinEvaluaciones, setShowErrorSinEvaluaciones] = useState(false)
-  const [showPrintSuccess, setShowPrintSuccess] = useState(false)
 
   // CU028 Paso 3 y 4: GestorPuestos.buscarPuestos(criterios)
   const handleSearch = async () => {
@@ -155,10 +156,16 @@ export function OrdenMeritoScreen() {
     }
   }
 
-  // Paso 8, 9, 10: presionarImprimir() -> mostrarMensaje("Listado enviado a la impresora") y termina el CU
+  // Paso 8, 9, 10: presionarImprimir() -> genera PDF limpio A4 horizontal, dispara impresión y muestra confirmación
   const handleImprimir = () => {
-    window.print()
-    setShowPrintSuccess(true)
+    if (!puestoSeleccionado) return
+    generarOrdenMeritoPdf({
+      puesto: puestoSeleccionado,
+      fechaEvaluacionLabel:
+        fechaSeleccionada === "TODAS" ? "TODAS las evaluaciones" : formatearFecha(fechaSeleccionada),
+      listado: listadoOrdenMerito,
+    })
+    toast.success("Listado enviado a la impresora")
   }
 
   const formatearFecha = (iso: string | null) => {
@@ -573,29 +580,6 @@ export function OrdenMeritoScreen() {
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setShowErrorSinEvaluaciones(false)}>Aceptar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Paso 10: Impresión enviada */}
-      <Dialog open={showPrintSuccess} onOpenChange={setShowPrintSuccess}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-green-600">
-              <CheckCircle2 className="h-5 w-5" />
-              Impresión Enviada
-            </DialogTitle>
-            <DialogDescription>Listado enviado a la impresora.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              onClick={() => {
-                setShowPrintSuccess(false)
-                setCurrentScreen("dashboard")
-              }}
-            >
-              Aceptar
-            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
