@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 import { useWireframe } from "@/lib/wireframe-context"
 import { API_BASE_URL, apiFetch, ApiError } from "@/lib/api"
 import { Button } from "@/components/ui/button"
@@ -271,6 +272,7 @@ export function EvaluarCandidatosScreen() {
       window.URL.revokeObjectURL(url)
 
       setShowExportDialog(false)
+      toast.success("Archivo Excel descargado")
       setCurrentScreen("dashboard")
     } catch {
       setErrorMessage("Error al descargar el archivo Excel")
@@ -706,6 +708,7 @@ export function EvaluarCandidatosScreen() {
               variant="outline"
               onClick={() => {
                 setShowSuccess(false)
+                toast.success("Evaluación creada correctamente")
                 setCurrentScreen("dashboard")
               }}
             >
