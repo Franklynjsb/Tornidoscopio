@@ -2,13 +2,11 @@ package com.tornidoscopio.tp.controlador;
 
 import com.tornidoscopio.tp.dto.CompetenciaDTO;
 import com.tornidoscopio.tp.dto.FactorDTO;
-import com.tornidoscopio.tp.dto.OpcionRespuestaDTO;
 import com.tornidoscopio.tp.dto.PreguntaDTO;
 import com.tornidoscopio.tp.dto.PreguntaOpcionDTO;
 import com.tornidoscopio.tp.dto.PreguntaSugeridaDTO;
 import com.tornidoscopio.tp.servicio.GestorCompetencias;
 import com.tornidoscopio.tp.servicio.GestorFactores;
-import com.tornidoscopio.tp.servicio.GestorOpcionesRespuesta;
 import com.tornidoscopio.tp.servicio.GestorPreguntas;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -32,21 +30,18 @@ public class PreguntaController {
     private final GestorPreguntas gestorPreguntas;
     private final GestorCompetencias gestorCompetencias;
     private final GestorFactores gestorFactores;
-    private final GestorOpcionesRespuesta gestorOpcionesRespuesta;
 
     public PreguntaController(
             GestorPreguntas gestorPreguntas,
             GestorCompetencias gestorCompetencias,
-            GestorFactores gestorFactores,
-            GestorOpcionesRespuesta gestorOpcionesRespuesta) {
+            GestorFactores gestorFactores) {
         this.gestorPreguntas = gestorPreguntas;
         this.gestorCompetencias = gestorCompetencias;
         this.gestorFactores = gestorFactores;
-        this.gestorOpcionesRespuesta = gestorOpcionesRespuesta;
     }
 
     // =========================================================================
-    // Selectores para CU020 y CU021 (Competencias, Factores y Opciones de Respuesta)
+    // Selectores para CU020 y CU021 (Competencias y Factores)
     // =========================================================================
 
     @GetMapping("/competencias")
@@ -58,12 +53,6 @@ public class PreguntaController {
     @GetMapping("/competencias/{idCompetencia}/factores")
     public List<FactorDTO> buscarFactoresPorCompetencia(@PathVariable Long idCompetencia) {
         return gestorFactores.buscarPorCompetencia(idCompetencia);
-    }
-
-    @GetMapping("/opciones-respuesta")
-    public List<OpcionRespuestaDTO> buscarOpcionesRespuesta(
-            @RequestParam(required = false, defaultValue = "") String criterios) {
-        return gestorOpcionesRespuesta.buscar(criterios);
     }
 
     // =========================================================================

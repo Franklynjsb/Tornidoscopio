@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   Award,
   PlusCircle,
+  ListChecks,
 } from "lucide-react"
 
 const stats = [
@@ -21,6 +22,8 @@ const stats = [
 const quickActions: { label: string; screen: Screen; icon: React.ElementType }[] = [
   { label: "Gestionar Preguntas", screen: "cu20-gestionar-preguntas", icon: FileQuestion },
   { label: "Dar de Alta Pregunta", screen: "cu21-alta-pregunta", icon: PlusCircle },
+  { label: "Gestionar Opciones de Respuestas", screen: "cu24-gestionar-opciones-respuesta", icon: ListChecks },
+  { label: "Dar de Alta Opción de Respuesta", screen: "cu29-alta-opcion-respuesta", icon: PlusCircle },
   { label: "Evaluar Candidatos", screen: "cu25-evaluar-candidatos", icon: Users },
   { label: "Emitir Orden de Mérito", screen: "cu28-orden-merito", icon: Award },
 ]

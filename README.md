@@ -54,8 +54,8 @@ De acuerdo con el enunciado de Desarrollo de Software, el sistema abarca los sig
 | **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado (1° Entrega)** |
 | **CU 22** | Modificar pregunta | `GestorPreguntas` | Próxima Entrega |
 | **CU 23** | Dar de baja pregunta | `GestorPreguntas` | Próxima Entrega |
-| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | Próxima Entrega |
-| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | Próxima Entrega |
+| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | **Implementado** |
+| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | **Implementado** |
 | **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` | **Implementado (1° Entrega)** |
 | **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` | **Implementado (1° Entrega)** |
 | **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` | **Implementado (1° Entrega)** |
