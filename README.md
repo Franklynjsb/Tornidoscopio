@@ -48,8 +48,8 @@ De acuerdo con el enunciado de Desarrollo de Software, el sistema abarca los sig
 | **CU 01** | Autenticar usuario (Consultor y Candidato) | `GestorAutenticacion` | Próxima Entrega |
 | **CU 06** | Importar candidatos (CSV) | `ImportadorCandidatos` | Próxima Entrega |
 | **CU 09** | Dar de alta puesto | `GestorPuestos` | Próxima Entrega |
-| **CU 13** | Dar de alta competencia | `GestorCompetencias` | Próxima Entrega |
-| **CU 17** | Dar de alta factor | `GestorFactores` | Próxima Entrega |
+| **CU 13** | Dar de alta competencia | `GestorCompetencias` | **Implementado** |
+| **CU 17** | Dar de alta factor | `GestorFactores` | **Implementado** |
 | **CU 20** | Gestionar preguntas | `GestorPreguntas` | **Implementado (1° Entrega)** |
 | **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado (1° Entrega)** |
 | **CU 22** | Modificar pregunta | `GestorPreguntas` | Próxima Entrega |
