@@ -78,6 +78,12 @@ INSERT INTO candidato (nro_candidato, apellido, nombre, nro_documento, tipo_docu
 (1002, 'MARTÍNEZ', 'MARÍA LAURA', '42987654', 'DNI', '1999-10-22', 'M', 'ARGENTINA', 'maria.martinez@email.com', 'UNIVERSITARIO EN CURSO', FALSE)
 ON CONFLICT DO NOTHING;
 
+-- 8. Administradores / Consultores
+INSERT INTO administrador (id_administrador, usuario, contrasena, activo) VALUES
+(1, 'ADMIN', 'admin123', TRUE),
+(2, 'CONSULTOR', 'consultor123', TRUE)
+ON CONFLICT DO NOTHING;
+
 -- Ajustar secuencias de PostgreSQL
 SELECT setval('empresa_id_empresa_seq', (SELECT COALESCE(MAX(id_empresa), 1) FROM empresa));
 SELECT setval('puesto_id_puesto_seq', (SELECT COALESCE(MAX(id_puesto), 1) FROM puesto));
@@ -88,3 +94,4 @@ SELECT setval('opcion_respuesta_id_opcion_resp_seq', (SELECT COALESCE(MAX(id_opc
 SELECT setval('item_opcion_id_item_opcion_seq', (SELECT COALESCE(MAX(id_item_opcion), 1) FROM item_opcion));
 SELECT setval('pregunta_id_pregunta_seq', (SELECT COALESCE(MAX(id_pregunta), 1) FROM pregunta));
 SELECT setval('pregunta_opcion_id_pregunta_opcion_seq', (SELECT COALESCE(MAX(id_pregunta_opcion), 1) FROM pregunta_opcion));
+SELECT setval('administrador_id_administrador_seq', (SELECT COALESCE(MAX(id_administrador), 1) FROM administrador));
