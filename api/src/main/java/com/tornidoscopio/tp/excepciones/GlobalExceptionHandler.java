@@ -14,10 +14,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ReglaNegocioException.class)
     public ResponseEntity<Map<String, Object>> manejarReglaNegocio(ReglaNegocioException ex) {
-        HttpStatus status = "OPCION_DUPLICADA".equals(ex.getCodigo())
-                ? HttpStatus.CONFLICT
-                : HttpStatus.BAD_REQUEST;
-        return construirRespuesta(status, ex.getCodigo(), ex.getMessage(), ex.getDetalles());
+        String codigo = ex.getCodigo();
+        boolean esConflicto = "OPCION_DUPLICADA".equals(codigo)
+                || "COMPETENCIA_DUPLICADA".equals(codigo)
+                || "FACTOR_DUPLICADO".equals(codigo)
+                || "ORDEN_DUPLICADO".equals(codigo);
+        HttpStatus status = esConflicto ? HttpStatus.CONFLICT : HttpStatus.BAD_REQUEST;
+        return construirRespuesta(status, codigo, ex.getMessage(), ex.getDetalles());
     }
 
     @ExceptionHandler(PreguntaDuplicadaException.class)
