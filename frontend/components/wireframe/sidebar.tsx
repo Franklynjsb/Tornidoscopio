@@ -9,6 +9,7 @@ import {
   Home,
   PlusCircle,
   User,
+  ListChecks,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -16,6 +17,7 @@ const menuItems: { label: string; icon: React.ElementType; screen: Screen }[] = 
   { label: "Inicio", icon: Home, screen: "dashboard" },
   { label: "Gestionar preguntas", icon: FileQuestion, screen: "cu20-gestionar-preguntas" },
   { label: "Alta de pregunta", icon: PlusCircle, screen: "cu21-alta-pregunta" },
+  { label: "Opciones de respuestas", icon: ListChecks, screen: "cu24-gestionar-opciones-respuesta" },
   { label: "Evaluar candidatos", icon: Users, screen: "cu25-evaluar-candidatos" },
   { label: "Orden de mérito", icon: Award, screen: "cu28-orden-merito" },
 ]

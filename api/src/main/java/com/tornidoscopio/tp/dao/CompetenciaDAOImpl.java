@@ -13,28 +13,37 @@ public class CompetenciaDAOImpl implements ICompetenciaDAO {
     @PersistenceContext
     private EntityManager em;
 
+    // CU013 - Persiste una nueva competencia
     @Override
     public void crear(Competencia c) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        em.persist(c);
     }
 
     @Override
     public void modificar(Competencia c) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        em.merge(c);
     }
 
+    // Baja lógica: marca la competencia como inactiva (activo = false)
     @Override
     public void eliminar(Long id) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        if (id == null) {
+            return;
+        }
+        Competencia c = em.find(Competencia.class, id);
+        if (c != null) {
+            c.setActivo(false);
+            em.merge(c);
+        }
     }
 
-    // CU021 - Carga inicial del selector de Competencias.
+    // CU021 y CU013 - Carga de Competencias activas.
     // Si el criterio es vacío devuelve todas las competencias activas; si no, filtra por código o nombre.
     @Override
     public List<Competencia> buscar(String criterio) {
         if (criterio == null || criterio.isBlank()) {
             return em.createQuery(
-                            "SELECT c FROM Competencia c WHERE c.activo = true ORDER BY c.nombre",
+                            "SELECT c FROM Competencia c WHERE c.activo = true ORDER BY c.nombre ASC",
                             Competencia.class)
                     .getResultList();
         }
@@ -42,15 +51,18 @@ public class CompetenciaDAOImpl implements ICompetenciaDAO {
                         "SELECT c FROM Competencia c " +
                         "WHERE c.activo = true " +
                         "AND (LOWER(c.codigo) LIKE LOWER(:criterio) OR LOWER(c.nombre) LIKE LOWER(:criterio)) " +
-                        "ORDER BY c.nombre",
+                        "ORDER BY c.nombre ASC",
                         Competencia.class)
                 .setParameter("criterio", "%" + criterio.trim() + "%")
                 .getResultList();
     }
 
-    // CU021 - 1.A.1 Generar con IA
+    // CU021 y CU017 - Busca una competencia por ID
     @Override
     public Competencia buscarPorId(Long id) {
+        if (id == null) {
+            return null;
+        }
         return em.find(Competencia.class, id);
     }
 }

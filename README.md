@@ -48,14 +48,14 @@ De acuerdo con el enunciado de Desarrollo de Software, el sistema abarca los sig
 | **CU 01** | Autenticar usuario (Consultor y Candidato) | `GestorAutenticacion` | Próxima Entrega |
 | **CU 06** | Importar candidatos (CSV) | `ImportadorCandidatos` | Próxima Entrega |
 | **CU 09** | Dar de alta puesto | `GestorPuestos` | Próxima Entrega |
-| **CU 13** | Dar de alta competencia | `GestorCompetencias` | Próxima Entrega |
-| **CU 17** | Dar de alta factor | `GestorFactores` | Próxima Entrega |
+| **CU 13** | Dar de alta competencia | `GestorCompetencias` | **Implementado** |
+| **CU 17** | Dar de alta factor | `GestorFactores` | **Implementado** |
 | **CU 20** | Gestionar preguntas | `GestorPreguntas` | **Implementado** |
 | **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado** |
 | **CU 22** | Modificar pregunta | `GestorPreguntas` | **Implementado** |
 | **CU 23** | Dar de baja pregunta | `GestorPreguntas` + `AuditorLog` | **Implementado** |
-| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | Próxima Entrega |
-| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | Próxima Entrega |
+| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | **Implementado** |
+| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | **Implementado** |
 | **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` | **Implementado** |
 | **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` | **Implementado** |
 | **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` | **Implementado** |
