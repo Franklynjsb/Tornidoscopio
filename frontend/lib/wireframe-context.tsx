@@ -7,6 +7,7 @@ export type Screen =
   | "dashboard"
   | "cu20-gestionar-preguntas"
   | "cu21-alta-pregunta"
+  | "cu22-modificar-pregunta"
   | "cu24-gestionar-opciones-respuesta"
   | "cu29-alta-opcion-respuesta"
   | "cu25-evaluar-candidatos"

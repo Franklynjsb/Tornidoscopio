@@ -50,15 +50,15 @@ De acuerdo con el enunciado de Desarrollo de Software, el sistema abarca los sig
 | **CU 09** | Dar de alta puesto | `GestorPuestos` | Próxima Entrega |
 | **CU 13** | Dar de alta competencia | `GestorCompetencias` | **Implementado** |
 | **CU 17** | Dar de alta factor | `GestorFactores` | **Implementado** |
-| **CU 20** | Gestionar preguntas | `GestorPreguntas` | **Implementado (1° Entrega)** |
-| **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado (1° Entrega)** |
-| **CU 22** | Modificar pregunta | `GestorPreguntas` | Próxima Entrega |
-| **CU 23** | Dar de baja pregunta | `GestorPreguntas` | Próxima Entrega |
+| **CU 20** | Gestionar preguntas | `GestorPreguntas` | **Implementado** |
+| **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado** |
+| **CU 22** | Modificar pregunta | `GestorPreguntas` | **Implementado** |
+| **CU 23** | Dar de baja pregunta | `GestorPreguntas` + `AuditorLog` | **Implementado** |
 | **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | **Implementado** |
 | **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | **Implementado** |
-| **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` | **Implementado (1° Entrega)** |
-| **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` | **Implementado (1° Entrega)** |
-| **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` | **Implementado (1° Entrega)** |
+| **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` | **Implementado** |
+| **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` | **Implementado** |
+| **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` | **Implementado** |
 | **CU 33** | Generar pregunta con IA *(Opcional)* | `GestorPreguntas` + `GeneradorPreguntasIA` | Opcional / Próxima Entrega |
 
 ---
@@ -112,7 +112,6 @@ El frontend se ejecuta en el puerto **`3000`** y consume la API del backend en `
    ```bash
    npm install
    ```
-   *(Nota en Windows PowerShell: si la ejecución de scripts `.ps1` está restringida, usar `npm.cmd install` o habilitar con `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`).*
 3. Iniciar el servidor de desarrollo:
    ```bash
    npm run dev
@@ -127,7 +126,7 @@ El frontend se ejecuta en el puerto **`3000`** y consume la API del backend en `
 El backend cuenta con **pruebas unitarias** (con JUnit 5 y Mockito) y **pruebas de integración** contra PostgreSQL (anotadas con `@SpringBootTest` y `@Transactional` para realizar rollback automático al finalizar cada test):
 
 - **Tests Unitarios** (no requieren conexión a base de datos):
-  - `GestorPreguntasTest` (CU020 y CU021)
+  - `GestorPreguntasTest` (CU020, CU021, CU022 y CU023)
   - `GestorEvaluacionTest` y `GestorPuestosTest` (CU025)
   - `GestorCompletarCuestionarioTest`, `CuestionarioDomainTest` y `FactorTest` (CU026)
   - `GestorReportesTest` (CU028)

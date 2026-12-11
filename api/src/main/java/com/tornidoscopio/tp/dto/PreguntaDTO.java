@@ -2,6 +2,8 @@ package com.tornidoscopio.tp.dto;
 
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,4 +18,5 @@ public class PreguntaDTO {
     private String nombreFactor;
     private Long idFactor;
     private Long idOpcionRespuesta;
+    private List<PreguntaOpcionDTO> opciones;
 }

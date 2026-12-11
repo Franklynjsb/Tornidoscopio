@@ -6,6 +6,7 @@ import { DashboardScreen } from "@/components/wireframe/screens/dashboard-screen
 import { AutenticarUsuarioScreen } from "@/components/wireframe/screens/cu01-autenticar-usuario-screen"
 import { GestionarPreguntasScreen } from "@/components/wireframe/screens/cu20-gestionar-preguntas-screen"
 import { AltaPreguntaScreen } from "@/components/wireframe/screens/cu21-alta-pregunta-screen"
+import { ModificarPreguntaScreen } from "@/components/wireframe/screens/cu22-modificar-pregunta-screen"
 import { GestionarOpcionesRespuestaScreen } from "@/components/wireframe/screens/cu24-gestionar-opciones-respuesta-screen"
 import { AltaOpcionRespuestaScreen } from "@/components/wireframe/screens/cu29-alta-opcion-respuesta-screen"
 import { EvaluarCandidatosScreen } from "@/components/wireframe/screens/cu25-evaluar-candidatos-screen"
@@ -34,6 +35,8 @@ function WireframeContent() {
         return <GestionarPreguntasScreen />
       case "cu21-alta-pregunta":
         return <AltaPreguntaScreen />
+      case "cu22-modificar-pregunta":
+        return <ModificarPreguntaScreen />
       case "cu24-gestionar-opciones-respuesta":
         return <GestionarOpcionesRespuestaScreen />
       case "cu29-alta-opcion-respuesta":
