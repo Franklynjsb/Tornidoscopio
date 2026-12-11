@@ -14,14 +14,21 @@ import com.tornidoscopio.tp.dominio.PreguntaOpcion;
 import com.tornidoscopio.tp.dto.PreguntaDTO;
 import com.tornidoscopio.tp.dto.PreguntaOpcionDTO;
 import com.tornidoscopio.tp.dto.PreguntaSugeridaDTO;
+import com.tornidoscopio.tp.excepciones.EntidadNoEncontradaException;
 import com.tornidoscopio.tp.excepciones.PreguntaDuplicadaException;
 import com.tornidoscopio.tp.excepciones.ReglaNegocioException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Service
 public class GestorPreguntas {
@@ -109,10 +116,129 @@ public class GestorPreguntas {
         return p;
     }
 
-    public void modificarPregunta(PreguntaDTO p) {
+    // =========================================================================
+    // CU022 - Precarga de pregunta por ID (incluye ponderaciones actuales)
+    // =========================================================================
+    @Transactional(readOnly = true)
+    public PreguntaDTO obtenerPreguntaPorId(Long idPregunta) {
+        if (idPregunta == null) {
+            throw new ReglaNegocioException("El ID de la pregunta es obligatorio");
+        }
+        Pregunta pregunta = preguntaDAO.buscarPorId(idPregunta);
+        if (pregunta == null || !Boolean.TRUE.equals(pregunta.getActivo())) {
+            throw new EntidadNoEncontradaException("No se encontró una pregunta activa con ID " + idPregunta);
+        }
+
+        PreguntaDTO dto = this.armarPreguntaDTO(pregunta);
+        if (preguntaOpcionDAO != null) {
+            List<PreguntaOpcion> opciones = preguntaOpcionDAO.buscarPorPregunta(idPregunta);
+            List<PreguntaOpcionDTO> opcionesDTO = new ArrayList<>();
+            for (PreguntaOpcion po : opciones) {
+                opcionesDTO.add(PreguntaOpcionDTO.builder()
+                        .idItemOpcion(po.getItemOpcion().getId())
+                        .ponderacion(po.getPonderacion())
+                        .build());
+            }
+            dto.setOpciones(opcionesDTO);
+        }
+        return dto;
     }
 
+    // =========================================================================
+    // CU022 - Modificar Pregunta
+    // =========================================================================
+    @Transactional
+    public void modificarPregunta(PreguntaDTO p) {
+        modificarPregunta(p, p != null ? p.getOpciones() : null);
+    }
+
+    @Transactional
+    public void modificarPregunta(PreguntaDTO p, List<PreguntaOpcionDTO> opciones) {
+        if (p == null || p.getId() == null) {
+            throw new ReglaNegocioException("Debe indicar el ID de la pregunta a modificar");
+        }
+
+        // 1. Verificar que la pregunta exista y esté activa
+        Pregunta existente = preguntaDAO.buscarPorId(p.getId());
+        if (existente == null || !Boolean.TRUE.equals(existente.getActivo())) {
+            throw new EntidadNoEncontradaException("No se encontró una pregunta activa con ID " + p.getId());
+        }
+
+        // 2. Validar omisiones de datos obligatorios
+        List<String> omisiones = validarOmisiones(p);
+        if (!omisiones.isEmpty()) {
+            throw new ReglaNegocioException(String.join(". ", omisiones));
+        }
+
+        // 3. Validar longitud máxima
+        List<String> excedidos = validarLongitudMaxima(p);
+        if (!excedidos.isEmpty()) {
+            throw new ReglaNegocioException(String.join(". ", excedidos));
+        }
+
+        // 4. Validar ponderaciones si se envían opciones
+        if (opciones != null && !Boolean.TRUE.equals(validarPonderacion(opciones))) {
+            throw new ReglaNegocioException("Las ponderaciones deben sumar 10 puntos y ser mayores o iguales a 0");
+        }
+
+        // 5. Validar que no exista otra pregunta activa con el mismo nombre o enunciado en ese factor
+        List<Pregunta> duplicadas = preguntaDAO.buscarDuplicada(p.getIdFactor(), p.getNombre(), p.getEnunciado())
+                .stream()
+                .filter(otra -> !otra.getId().equals(p.getId()))
+                .toList();
+        if (!duplicadas.isEmpty()) {
+            throw new PreguntaDuplicadaException(armarMensajeDuplicado(duplicadas, p));
+        }
+
+        // 6. Resolver relaciones Factor y OpcionRespuesta
+        Factor factor = factorDAO.buscarPorId(p.getIdFactor());
+        if (factor == null) {
+            throw new EntidadNoEncontradaException("No se encontró el factor con ID " + p.getIdFactor());
+        }
+        OpcionRespuesta opcionRespuesta = opcionRespuestaDAO.buscarPorId(p.getIdOpcionRespuesta());
+        if (opcionRespuesta == null) {
+            throw new EntidadNoEncontradaException("No se encontró la opción de respuesta con ID " + p.getIdOpcionRespuesta());
+        }
+
+        // 7. Actualizar la entidad Pregunta
+        existente.setNombre(p.getNombre());
+        existente.setEnunciado(p.getEnunciado());
+        existente.setDescripcion(p.getDescripcion());
+        existente.setFactor(factor);
+        existente.setOpcionRespuesta(opcionRespuesta);
+        preguntaDAO.modificar(existente);
+
+        // 8. Actualizar las ponderaciones (PreguntaOpcion)
+        if (opciones != null && preguntaOpcionDAO != null) {
+            actualizarOpciones(existente.getId(), opciones);
+        }
+    }
+
+    // =========================================================================
+    // CU023 - Eliminar Pregunta (Baja lógica + Auditoría Strategy)
+    // =========================================================================
+    @Transactional
     public void eliminarPregunta(Long idPregunta) {
+        eliminarPregunta(idPregunta, obtenerUsuarioActual());
+    }
+
+    @Transactional
+    public void eliminarPregunta(Long idPregunta, String idUsuario) {
+        if (idPregunta == null) {
+            throw new ReglaNegocioException("Debe indicar el ID de la pregunta a eliminar");
+        }
+
+        Pregunta existente = preguntaDAO.buscarPorId(idPregunta);
+        if (existente == null || !Boolean.TRUE.equals(existente.getActivo())) {
+            throw new EntidadNoEncontradaException("No se encontró una pregunta activa con ID " + idPregunta);
+        }
+
+        preguntaDAO.eliminar(idPregunta);
+
+        if (auditor != null) {
+            String usuario = (idUsuario == null || idUsuario.isBlank()) ? obtenerUsuarioActual() : idUsuario.trim();
+            auditor.registrar("Baja lógica de pregunta ID " + idPregunta, usuario);
+        }
     }
 
     // CU021 - Flujo Alternativo 1.A.1: inicia CU033 - Generar pregunta con IA
@@ -194,27 +320,84 @@ public class GestorPreguntas {
         return tieneCompetencia || tieneFactor || tieneNombrePregunta;
     }
 
-    // CU020 - Gestionar Preguntas: Construcción de PreguntaDTO a partir de la entidad Pregunta
+    // CU020 y CU022 - Construcción de PreguntaDTO a partir de la entidad Pregunta
     private PreguntaDTO armarPreguntaDTO(Pregunta p) {
         // ---- Extracción de datos básicos de la Pregunta ----
         Long id = p.getId();
         String nombre = p.getNombre();
+        String enunciado = p.getEnunciado();
+        String descripcion = p.getDescripcion();
 
         // ---- Navegabilidad hacia el Factor ----
         Factor f = p.getFactor();
-        String nombreFactor = f.getNombre();
+        Long idFactor = (f != null) ? f.getId() : null;
+        String nombreFactor = (f != null) ? f.getNombre() : null;
 
         // ---- Navegabilidad hacia la Competencia ----
-        Competencia c = f.getCompetencia();
-        String nombreCompetencia = c.getNombre();
+        Competencia c = (f != null) ? f.getCompetencia() : null;
+        String nombreCompetencia = (c != null) ? c.getNombre() : null;
+
+        // ---- Navegabilidad hacia la OpcionRespuesta ----
+        OpcionRespuesta o = p.getOpcionRespuesta();
+        Long idOpcionRespuesta = (o != null) ? o.getId() : null;
 
         // ---- Creación del DTO ----
         return PreguntaDTO.builder()
                 .id(id)
                 .nombre(nombre)
+                .enunciado(enunciado)
+                .descripcion(descripcion)
                 .nombreCompetencia(nombreCompetencia)
                 .nombreFactor(nombreFactor)
+                .idFactor(idFactor)
+                .idOpcionRespuesta(idOpcionRespuesta)
                 .build();
+    }
+
+    // CU022 - Sincroniza las ponderaciones (elimina las quitadas, modifica las existentes, crea las nuevas)
+    private void actualizarOpciones(Long idPregunta, List<PreguntaOpcionDTO> nuevasOpciones) {
+        List<PreguntaOpcion> actuales = preguntaOpcionDAO.buscarPorPregunta(idPregunta);
+        Map<Long, PreguntaOpcion> actualesPorItem = new HashMap<>();
+        if (actuales != null) {
+            for (PreguntaOpcion actual : actuales) {
+                if (actual.getItemOpcion() != null && actual.getItemOpcion().getId() != null) {
+                    actualesPorItem.put(actual.getItemOpcion().getId(), actual);
+                }
+            }
+        }
+
+        Set<Long> idsNuevos = new HashSet<>();
+        for (PreguntaOpcionDTO dto : nuevasOpciones) {
+            idsNuevos.add(dto.getIdItemOpcion());
+        }
+
+        // Eliminar opciones que ya no pertenecen a la pregunta (p.ej. si cambió la OpcionRespuesta)
+        for (Long idItemActual : actualesPorItem.keySet()) {
+            if (!idsNuevos.contains(idItemActual)) {
+                preguntaOpcionDAO.eliminar(idPregunta, idItemActual);
+            }
+        }
+
+        // Modificar existentes o crear nuevas
+        for (PreguntaOpcionDTO dto : nuevasOpciones) {
+            PreguntaOpcion existente = actualesPorItem.get(dto.getIdItemOpcion());
+            if (existente != null) {
+                existente.setPonderacion(dto.getPonderacion());
+                preguntaOpcionDAO.modificar(existente);
+            } else {
+                PreguntaOpcion nueva = mapearPreguntaOpcion(idPregunta, dto);
+                preguntaOpcionDAO.crear(nueva);
+            }
+        }
+    }
+
+    private String obtenerUsuarioActual() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && auth.getName() != null
+                && !"anonymousUser".equalsIgnoreCase(auth.getName())) {
+            return auth.getName();
+        }
+        return "SISTEMA";
     }
 
     // CU021 - 2.C.1: indica si la validación no superada es el nombre, el enunciado o ambos

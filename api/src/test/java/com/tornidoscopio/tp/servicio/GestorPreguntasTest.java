@@ -7,12 +7,14 @@ import com.tornidoscopio.tp.dao.IPreguntaDAO;
 import com.tornidoscopio.tp.dao.IPreguntaOpcionDAO;
 import com.tornidoscopio.tp.dominio.Competencia;
 import com.tornidoscopio.tp.dominio.Factor;
+import com.tornidoscopio.tp.dominio.ItemOpcion;
 import com.tornidoscopio.tp.dominio.OpcionRespuesta;
 import com.tornidoscopio.tp.dominio.Pregunta;
 import com.tornidoscopio.tp.dominio.PreguntaOpcion;
 import com.tornidoscopio.tp.dto.PreguntaDTO;
 import com.tornidoscopio.tp.dto.PreguntaOpcionDTO;
 import com.tornidoscopio.tp.dto.PreguntaSugeridaDTO;
+import com.tornidoscopio.tp.excepciones.EntidadNoEncontradaException;
 import com.tornidoscopio.tp.excepciones.PreguntaDuplicadaException;
 import com.tornidoscopio.tp.excepciones.ReglaNegocioException;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,6 +52,9 @@ class GestorPreguntasTest {
 
     @Mock
     private IServicioIA servicioIA;
+
+    @Mock
+    private IAuditor auditor;
 
     @InjectMocks
     private GestorPreguntas gestorPreguntas;
@@ -152,6 +157,10 @@ class GestorPreguntasTest {
         PreguntaDTO dto1 = resultado.get(0);
         assertEquals(100L, dto1.getId());
         assertEquals("WBS EN ALCANCE", dto1.getNombre());
+        assertEquals(pregunta1.getEnunciado(), dto1.getEnunciado());
+        assertEquals(pregunta1.getDescripcion(), dto1.getDescripcion());
+        assertEquals(10L, dto1.getIdFactor());
+        assertEquals(1L, dto1.getIdOpcionRespuesta());
         assertEquals("GESTIÓN DEL ALCANCE", dto1.getNombreFactor());
         assertEquals("GESTIÓN DE PROYECTOS", dto1.getNombreCompetencia());
 
@@ -370,5 +379,191 @@ class GestorPreguntasTest {
         assertNotNull(resultado);
         assertEquals("SUGERIDA", resultado.getNombrePregunta());
         verify(servicioIA).generarPregunta(competencia, factorAlcance, "Contexto", opcionRespuesta);
+    }
+
+    // =========================================================================
+    // CU022 - Modificar Pregunta
+    // =========================================================================
+
+    @Test
+    @DisplayName("CU022 - obtenerPreguntaPorId retorna DTO completo con ponderaciones actuales")
+    void obtenerPreguntaPorId_retornaDTOCompletoConOpciones() {
+        PreguntaOpcion po1 = PreguntaOpcion.builder()
+                .id(1L)
+                .pregunta(pregunta1)
+                .itemOpcion(ItemOpcion.builder().id(101L).build())
+                .ponderacion(10.0)
+                .build();
+        PreguntaOpcion po2 = PreguntaOpcion.builder()
+                .id(2L)
+                .pregunta(pregunta1)
+                .itemOpcion(ItemOpcion.builder().id(102L).build())
+                .ponderacion(0.0)
+                .build();
+
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+        when(preguntaOpcionDAO.buscarPorPregunta(100L)).thenReturn(List.of(po1, po2));
+
+        PreguntaDTO dto = gestorPreguntas.obtenerPreguntaPorId(100L);
+
+        assertEquals(100L, dto.getId());
+        assertEquals("WBS EN ALCANCE", dto.getNombre());
+        assertEquals(pregunta1.getEnunciado(), dto.getEnunciado());
+        assertEquals(pregunta1.getDescripcion(), dto.getDescripcion());
+        assertEquals(10L, dto.getIdFactor());
+        assertEquals(1L, dto.getIdOpcionRespuesta());
+        assertEquals(2, dto.getOpciones().size());
+        assertEquals(101L, dto.getOpciones().get(0).getIdItemOpcion());
+        assertEquals(10.0, dto.getOpciones().get(0).getPonderacion());
+    }
+
+    @Test
+    @DisplayName("CU022 - modificarPregunta permite mantener su propio nombre/enunciado y actualiza pregunta y opciones")
+    void modificarPregunta_exito_excluyePropioIdYActualizaOpciones() {
+        PreguntaOpcion poExistente1 = PreguntaOpcion.builder()
+                .id(1L)
+                .pregunta(pregunta1)
+                .itemOpcion(ItemOpcion.builder().id(101L).build())
+                .ponderacion(10.0)
+                .build();
+        PreguntaOpcion poExistente2 = PreguntaOpcion.builder()
+                .id(2L)
+                .pregunta(pregunta1)
+                .itemOpcion(ItemOpcion.builder().id(102L).build())
+                .ponderacion(0.0)
+                .build();
+
+        PreguntaDTO modificada = PreguntaDTO.builder()
+                .id(100L)
+                .nombre("WBS EN ALCANCE")
+                .enunciado("¿Enunciado actualizado?")
+                .descripcion("Nueva descripción")
+                .idFactor(10L)
+                .idOpcionRespuesta(1L)
+                .opciones(List.of(
+                        new PreguntaOpcionDTO(101L, 4.0),
+                        new PreguntaOpcionDTO(103L, 6.0)
+                ))
+                .build();
+
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+        // buscarDuplicada devuelve la propia pregunta1 (id 100L), que debe ser excluida
+        when(preguntaDAO.buscarDuplicada(10L, "WBS EN ALCANCE", "¿Enunciado actualizado?"))
+                .thenReturn(List.of(pregunta1));
+        when(factorDAO.buscarPorId(10L)).thenReturn(factorAlcance);
+        when(opcionRespuestaDAO.buscarPorId(1L)).thenReturn(opcionRespuesta);
+        when(preguntaOpcionDAO.buscarPorPregunta(100L)).thenReturn(List.of(poExistente1, poExistente2));
+
+        gestorPreguntas.modificarPregunta(modificada);
+
+        verify(preguntaDAO).modificar(pregunta1);
+        assertEquals("¿Enunciado actualizado?", pregunta1.getEnunciado());
+        assertEquals("Nueva descripción", pregunta1.getDescripcion());
+        // 102L se elimina, 101L se modifica a 4.0, 103L se crea con 6.0
+        verify(preguntaOpcionDAO).eliminar(100L, 102L);
+        verify(preguntaOpcionDAO).modificar(poExistente1);
+        assertEquals(4.0, poExistente1.getPonderacion());
+        verify(preguntaOpcionDAO).crear(any(PreguntaOpcion.class));
+    }
+
+    @Test
+    @DisplayName("CU022 - modificarPregunta lanza PreguntaDuplicadaException si existe otra pregunta activa duplicada")
+    void modificarPregunta_duplicadaConOtraPregunta_lanzaExcepcion() {
+        PreguntaDTO modificada = PreguntaDTO.builder()
+                .id(100L)
+                .nombre("ACTIVIDAD FIN A COMIENZO")
+                .enunciado("¿Enunciado distinto?")
+                .idFactor(11L)
+                .idOpcionRespuesta(1L)
+                .build();
+
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+        when(preguntaDAO.buscarDuplicada(11L, "ACTIVIDAD FIN A COMIENZO", "¿Enunciado distinto?"))
+                .thenReturn(List.of(pregunta2));
+
+        assertThrows(PreguntaDuplicadaException.class, () -> gestorPreguntas.modificarPregunta(modificada));
+        verify(preguntaDAO, never()).modificar(any());
+    }
+
+    @Test
+    @DisplayName("CU022 - modificarPregunta lanza ReglaNegocioException ante omisiones o longitud excedida")
+    void modificarPregunta_datosInvalidos_lanzaExcepcion() {
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+
+        PreguntaDTO sinNombre = PreguntaDTO.builder()
+                .id(100L)
+                .nombre("   ")
+                .enunciado("¿Enunciado?")
+                .idFactor(10L)
+                .idOpcionRespuesta(1L)
+                .build();
+        assertThrows(ReglaNegocioException.class, () -> gestorPreguntas.modificarPregunta(sinNombre));
+
+        PreguntaDTO nombreLargo = PreguntaDTO.builder()
+                .id(100L)
+                .nombre("A".repeat(151))
+                .enunciado("¿Enunciado?")
+                .idFactor(10L)
+                .idOpcionRespuesta(1L)
+                .build();
+        assertThrows(ReglaNegocioException.class, () -> gestorPreguntas.modificarPregunta(nombreLargo));
+
+        verify(preguntaDAO, never()).modificar(any());
+    }
+
+    @Test
+    @DisplayName("CU022 - modificarPregunta lanza EntidadNoEncontradaException si no existe o está inactiva")
+    void modificarPregunta_inexistenteOInactiva_lanzaExcepcion() {
+        when(preguntaDAO.buscarPorId(999L)).thenReturn(null);
+
+        PreguntaDTO dto = PreguntaDTO.builder()
+                .id(999L)
+                .nombre("PREGUNTA")
+                .enunciado("¿Enunciado?")
+                .idFactor(10L)
+                .idOpcionRespuesta(1L)
+                .build();
+
+        assertThrows(EntidadNoEncontradaException.class, () -> gestorPreguntas.modificarPregunta(dto));
+    }
+
+    // =========================================================================
+    // CU023 - Eliminar Pregunta (Baja lógica + Auditoría Strategy)
+    // =========================================================================
+
+    @Test
+    @DisplayName("CU023 - eliminarPregunta realiza baja lógica y registra auditoría")
+    void eliminarPregunta_exito_realizaBajaLogicaYAudita() {
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+
+        gestorPreguntas.eliminarPregunta(100L, "consultor1");
+
+        verify(preguntaDAO).eliminar(100L);
+        verify(auditor).registrar("Baja lógica de pregunta ID 100", "consultor1");
+    }
+
+    @Test
+    @DisplayName("CU023 - eliminarPregunta sin usuario explícito usa SISTEMA por defecto y registra auditoría")
+    void eliminarPregunta_sinUsuarioExplicito_usaSistemaYAudita() {
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+
+        gestorPreguntas.eliminarPregunta(100L);
+
+        verify(preguntaDAO).eliminar(100L);
+        verify(auditor).registrar("Baja lógica de pregunta ID 100", "SISTEMA");
+    }
+
+    @Test
+    @DisplayName("CU023 - eliminarPregunta lanza EntidadNoEncontradaException si la pregunta no existe o ya fue dada de baja")
+    void eliminarPregunta_inexistenteOInactiva_lanzaExcepcion() {
+        when(preguntaDAO.buscarPorId(999L)).thenReturn(null);
+        assertThrows(EntidadNoEncontradaException.class, () -> gestorPreguntas.eliminarPregunta(999L));
+
+        pregunta1.setActivo(false);
+        when(preguntaDAO.buscarPorId(100L)).thenReturn(pregunta1);
+        assertThrows(EntidadNoEncontradaException.class, () -> gestorPreguntas.eliminarPregunta(100L));
+
+        verify(preguntaDAO, never()).eliminar(any());
+        verifyNoInteractions(auditor);
     }
 }

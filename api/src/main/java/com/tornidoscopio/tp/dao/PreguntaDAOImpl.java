@@ -33,6 +33,11 @@ public class PreguntaDAOImpl implements IPreguntaDAO {
         }
     }
 
+    @Override
+    public Pregunta buscarPorId(Long id) {
+        return entityManager.find(Pregunta.class, id);
+    }
+
     // =========================================================================
     // CU020 - Gestionar Preguntas: Consulta de preguntas filtrando por competencia, factor y nombre
     // =========================================================================
@@ -46,6 +51,7 @@ public class PreguntaDAOImpl implements IPreguntaDAO {
                 SELECT p FROM Pregunta p
                 JOIN FETCH p.factor f
                 JOIN FETCH f.competencia c
+                JOIN FETCH p.opcionRespuesta o
                 WHERE p.activo = true
                   AND f.activo = true
                   AND c.activo = true
