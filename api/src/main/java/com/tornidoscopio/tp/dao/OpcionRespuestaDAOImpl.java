@@ -13,35 +13,40 @@ public class OpcionRespuestaDAOImpl implements IOpcionRespuestaDAO {
     @PersistenceContext
     private EntityManager em;
 
+    // CU029 - Paso 3: persiste la nueva Opción de Respuesta junto con sus ItemOpcion (cascade = ALL)
     @Override
     public void crear(OpcionRespuesta o) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        em.persist(o);
     }
 
     @Override
     public void modificar(OpcionRespuesta o) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        em.merge(o);
     }
 
     @Override
     public void eliminar(Long id) {
-        throw new UnsupportedOperationException("No implementado en CU021");
+        OpcionRespuesta o = em.find(OpcionRespuesta.class, id);
+        if (o != null) {
+            o.setActivo(false);
+            em.merge(o);
+        }
     }
 
-    // CU021 - Carga inicial del selector de Opciones de Respuesta.
-    // Si el criterio es vacío devuelve todas las opciones activas; si no, filtra por nombre.
+    // CU024 (Paso 3 y 4) y CU021 - Carga de Opciones de Respuesta.
+    // Si el criterio es vacío devuelve todas las opciones activas; si no, filtra por "contiene" en nombre.
     @Override
     public List<OpcionRespuesta> buscar(String criterio) {
         if (criterio == null || criterio.isBlank()) {
             return em.createQuery(
-                            "SELECT o FROM OpcionRespuesta o WHERE o.activo = true ORDER BY o.nombre",
+                            "SELECT o FROM OpcionRespuesta o WHERE o.activo = true ORDER BY o.nombre ASC",
                             OpcionRespuesta.class)
                     .getResultList();
         }
         return em.createQuery(
                         "SELECT o FROM OpcionRespuesta o " +
                         "WHERE o.activo = true AND LOWER(o.nombre) LIKE LOWER(:criterio) " +
-                        "ORDER BY o.nombre",
+                        "ORDER BY o.nombre ASC",
                         OpcionRespuesta.class)
                 .setParameter("criterio", "%" + criterio.trim() + "%")
                 .getResultList();
