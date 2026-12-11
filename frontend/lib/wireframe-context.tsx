@@ -7,6 +7,9 @@ export type Screen =
   | "dashboard"
   | "cu20-gestionar-preguntas"
   | "cu21-alta-pregunta"
+  | "cu22-modificar-pregunta"
+  | "cu24-gestionar-opciones-respuesta"
+  | "cu29-alta-opcion-respuesta"
   | "cu25-evaluar-candidatos"
   | "cu26-completar-cuestionario"
   | "cu28-orden-merito"
@@ -20,6 +23,8 @@ interface WireframeContextType {
   setSelectedPreguntaId: (id: number | null) => void
   claveIngresoCandidato: string | null
   setClaveIngresoCandidato: (clave: string | null) => void
+  refreshOpcionesRespuesta: boolean
+  setRefreshOpcionesRespuesta: (refresh: boolean) => void
 }
 
 const WireframeContext = createContext<WireframeContextType | undefined>(undefined)
@@ -29,6 +34,7 @@ export function WireframeProvider({ children }: { children: ReactNode }) {
   const [userType, setUserType] = useState<"consultor" | "candidato" | null>(null)
   const [selectedPreguntaId, setSelectedPreguntaId] = useState<number | null>(null)
   const [claveIngresoCandidato, setClaveIngresoCandidato] = useState<string | null>(null)
+  const [refreshOpcionesRespuesta, setRefreshOpcionesRespuesta] = useState(false)
 
   return (
     <WireframeContext.Provider
@@ -41,6 +47,8 @@ export function WireframeProvider({ children }: { children: ReactNode }) {
         setSelectedPreguntaId,
         claveIngresoCandidato,
         setClaveIngresoCandidato,
+        refreshOpcionesRespuesta,
+        setRefreshOpcionesRespuesta,
       }}
     >
       {children}
