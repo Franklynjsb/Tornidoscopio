@@ -7,6 +7,7 @@ export type Screen =
   | "dashboard"
   | "cu20-gestionar-preguntas"
   | "cu21-alta-pregunta"
+  | "cu22-modificar-pregunta"
   | "cu25-evaluar-candidatos"
   | "cu26-completar-cuestionario"
   | "cu28-orden-merito"

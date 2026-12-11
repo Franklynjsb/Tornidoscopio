@@ -6,6 +6,7 @@ import { DashboardScreen } from "@/components/wireframe/screens/dashboard-screen
 import { AutenticarUsuarioScreen } from "@/components/wireframe/screens/cu01-autenticar-usuario-screen"
 import { GestionarPreguntasScreen } from "@/components/wireframe/screens/cu20-gestionar-preguntas-screen"
 import { AltaPreguntaScreen } from "@/components/wireframe/screens/cu21-alta-pregunta-screen"
+import { ModificarPreguntaScreen } from "@/components/wireframe/screens/cu22-modificar-pregunta-screen"
 import { EvaluarCandidatosScreen } from "@/components/wireframe/screens/cu25-evaluar-candidatos-screen"
 import { CompletarCuestionarioScreen } from "@/components/wireframe/screens/cu26-completar-cuestionario-screen"
 import { OrdenMeritoScreen } from "@/components/wireframe/screens/cu28-orden-merito-screen"
@@ -32,6 +33,8 @@ function WireframeContent() {
         return <GestionarPreguntasScreen />
       case "cu21-alta-pregunta":
         return <AltaPreguntaScreen />
+      case "cu22-modificar-pregunta":
+        return <ModificarPreguntaScreen />
       case "cu25-evaluar-candidatos":
         return <EvaluarCandidatosScreen />
       case "cu28-orden-merito":
