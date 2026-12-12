@@ -62,7 +62,7 @@ interface FactorDTO {
 }
 
 export function GestionarPreguntasScreen() {
-  const { setCurrentScreen } = useWireframe()
+  const { setCurrentScreen, setSelectedPreguntaId } = useWireframe()
   const [competencias, setCompetencias] = useState<CompetenciaDTO[]>([])
   const [factores, setFactores] = useState<FactorDTO[]>([])
   const [preguntas, setPreguntas] = useState<PreguntaDTO[]>([])
@@ -72,6 +72,7 @@ export function GestionarPreguntasScreen() {
   const [searchNombre, setSearchNombre] = useState("")
   const [hasSearched, setHasSearched] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const [criteriosError, setCriteriosError] = useState<string | null>(null)
   const [selectedPregunta, setSelectedPregunta] = useState<PreguntaDTO | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -128,13 +129,28 @@ export function GestionarPreguntasScreen() {
     }
   }
 
-  // Flujo Alternativo 5.B: CU023 - Dar de Baja Pregunta (idPregunta)
-  const handleDelete = () => {
-    if (selectedPregunta) {
+  // Flujo Alternativo 5.B: CU023 - Dar de Baja Pregunta (idPregunta) -> DELETE /api/preguntas/{id}
+  const handleDelete = async () => {
+    if (!selectedPregunta) return
+    setCriteriosError(null)
+    setIsDeleting(true)
+    try {
+      await apiFetch<void>(`/preguntas/${selectedPregunta.id}`, {
+        method: "DELETE",
+      })
       setPreguntas((prev) => prev.filter((p) => p.id !== selectedPregunta.id))
+      setShowDeleteConfirm(false)
+      setShowDeleteSuccess(true)
+    } catch (err) {
+      setShowDeleteConfirm(false)
+      if (err instanceof ApiError) {
+        setCriteriosError(err.message)
+      } else {
+        setCriteriosError("No se pudo conectar con el servidor backend para dar de baja la pregunta")
+      }
+    } finally {
+      setIsDeleting(false)
     }
-    setShowDeleteConfirm(false)
-    setShowDeleteSuccess(true)
   }
 
   return (
@@ -168,7 +184,7 @@ export function GestionarPreguntasScreen() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <Label>Competencia</Label>
               <Select
                 value={searchCompetencia}
@@ -177,7 +193,7 @@ export function GestionarPreguntasScreen() {
                   setSearchFactor("")
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="Seleccione competencia" />
                 </SelectTrigger>
                 <SelectContent>
@@ -190,14 +206,14 @@ export function GestionarPreguntasScreen() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <Label>Factor</Label>
               <Select
                 value={searchFactor}
                 onValueChange={(v) => setSearchFactor(v === "NONE" ? "" : v)}
                 disabled={!searchCompetencia}
               >
-                <SelectTrigger>
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder={searchCompetencia ? "Seleccione factor" : "Seleccione primero competencia"} />
                 </SelectTrigger>
                 <SelectContent>
@@ -210,7 +226,7 @@ export function GestionarPreguntasScreen() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 min-w-0">
               <Label htmlFor="nombre">Nombre de Pregunta</Label>
               <Input
                 id="nombre"
@@ -288,7 +304,12 @@ export function GestionarPreguntasScreen() {
                           size="sm"
                           variant="outline"
                           title="CU22 - Modificar Pregunta"
-                          disabled
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setSelectedPreguntaId(pregunta.id)
+                            setCurrentScreen("cu22-modificar-pregunta")
+                          }}
+                          disabled={selectedPregunta?.id !== pregunta.id}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -343,11 +364,11 @@ export function GestionarPreguntasScreen() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)} disabled={isDeleting}>
               CANCELAR
             </Button>
-            <Button variant="destructive" onClick={handleDelete}>
-              ELIMINAR
+            <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
+              {isDeleting ? "ELIMINANDO..." : "ELIMINAR"}
             </Button>
           </DialogFooter>
         </DialogContent>
