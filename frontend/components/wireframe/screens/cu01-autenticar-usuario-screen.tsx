@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { AlertCircle, User, ClipboardList } from "lucide-react"
+import { AlertCircle, User, ClipboardList, Eye, EyeOff } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // Alineado con enum TipoDocumento en DiagramaDeClases.puml
@@ -22,6 +22,7 @@ export function AutenticarUsuarioScreen() {
   // GestorAutenticacion.loginConsultor(u: String, p: String): Boolean
   const [usuario, setUsuario] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
   // GestorAutenticacion.loginCandidato(t: TipoDocumento, d: String, c: String): Boolean
   const [tipoDocumento, setTipoDocumento] = useState<TipoDocumento | "">("")
@@ -161,14 +162,32 @@ export function AutenticarUsuarioScreen() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password">Contraseña *</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="********"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    maxLength={20}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="********"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      maxLength={20}
+                      autoComplete="current-password"
+                      className="pr-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      aria-pressed={showPassword}
+                      title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                   <p className="text-xs text-muted-foreground">Máximo 20 caracteres</p>
                 </div>
 
