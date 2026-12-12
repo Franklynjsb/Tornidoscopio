@@ -43,12 +43,6 @@ public class EvaluacionController {
     // Puestos (CU025 Paso 8 y CU028 Paso 3-4)
     // =========================================================================
 
-    @GetMapping("/puestos")
-    public List<PuestoDTO> buscarPuestos(
-            @RequestParam(required = false, defaultValue = "") String criterios) {
-        return gestorPuestos.buscarPuestos(criterios);
-    }
-
     @GetMapping("/puestos/{idPuesto}/competencias-requeridas")
     public List<CompetenciaRequeridaDTO> obtenerCompetenciasRequeridas(@PathVariable Long idPuesto) {
         return gestorPuestos.obtenerCompetenciasRequeridas(idPuesto);
