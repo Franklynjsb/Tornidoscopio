@@ -1,19 +1,23 @@
 package com.tornidoscopio.tp.servicio;
 
+import com.tornidoscopio.tp.dao.ICompetenciaDAO;
 import com.tornidoscopio.tp.dao.ICuestionarioDAO;
 import com.tornidoscopio.tp.dao.IEmpresaDAO;
 import com.tornidoscopio.tp.dao.IPuestoDAO;
 import com.tornidoscopio.tp.dominio.*;
 import com.tornidoscopio.tp.dto.CompetenciaRequeridaDTO;
+import com.tornidoscopio.tp.dto.EmpresaDTO;
 import com.tornidoscopio.tp.dto.PuestoDTO;
 import com.tornidoscopio.tp.excepciones.CompetenciasNoEvaluablesException;
 import com.tornidoscopio.tp.excepciones.EntidadNoEncontradaException;
+import com.tornidoscopio.tp.excepciones.PuestoDuplicadoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -25,22 +29,27 @@ import java.util.Optional;
 public class GestorPuestos {
 
     private static final int MINIMO_PREGUNTAS_POR_FACTOR = 2;
+    private static final double PONDERACION_MINIMA = 0;
+    private static final double PONDERACION_MAXIMA = 10;
 
     // GestorPuestos "1" --> "1" IPuestoDAO
     private IPuestoDAO puestoDAO;
     // GestorPuestos "1" --> "1" IEmpresaDAO
     private IEmpresaDAO empresaDAO;
+    // GestorPuestos "1" --> "1" ICompetenciaDAO
+    private ICompetenciaDAO competenciaDAO;
     // GestorPuestos "1" --> "1" ICuestionarioDAO
     private ICuestionarioDAO cuestionarioDAO;
     // GestorPuestos "1" --> "1" IAuditor
     private IAuditor auditor;
 
     @Autowired
-    public GestorPuestos(IPuestoDAO puestoDAO, ICuestionarioDAO cuestionarioDAO) {
+    public GestorPuestos(IPuestoDAO puestoDAO, IEmpresaDAO empresaDAO, ICompetenciaDAO competenciaDAO, ICuestionarioDAO cuestionarioDAO) {
         this.puestoDAO = puestoDAO;
+        this.empresaDAO = empresaDAO;
+        this.competenciaDAO = competenciaDAO;
         this.cuestionarioDAO = cuestionarioDAO;
     }
-
     /**
      * CU025 - Paso 8: busca puestos activos que coincidan con el criterio
      * y los retorna mapeados como {@link PuestoDTO}.
@@ -56,7 +65,32 @@ public class GestorPuestos {
                 .toList();
     }
 
-    public void nuevoPuesto(PuestoDTO p) {
+    @Transactional(readOnly = true)
+    public List<EmpresaDTO> listarEmpresas() {
+        return empresaDAO.buscarTodas().stream()
+                .map(e -> new EmpresaDTO(e.getId(), e.getNombre()))
+                .toList();
+    }
+
+    /** CU009 completo en UNA sola transacción: crea el puesto y define sus competencias.
+     * Si falla cualquiera de los dos pasos, se deshace todo, no queda un puesto sin competencias.**/
+    @Transactional
+    public PuestoDTO altaPuesto(PuestoDTO dto, List<CompetenciaRequeridaDTO> competencias) {
+        PuestoDTO creado = nuevoPuesto(dto);
+        definirCompetencias(creado.getId(), competencias);
+        return creado;
+    }
+
+    public PuestoDTO nuevoPuesto(PuestoDTO p) {
+        List<String> omisiones = validarOmisiones(p);
+        if (!omisiones.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", omisiones));
+        }
+        normalizar(p);
+        validarDuplicados(p);
+        Puesto puesto = mapearPuesto(p);
+        puestoDAO.crear(puesto);
+        return armarPuestoDTO(puesto);
     }
 
     public void modificarPuesto(PuestoDTO p) {
@@ -65,13 +99,95 @@ public class GestorPuestos {
     public void eliminarPuesto(Long idPuesto) {
     }
 
+    @Transactional
     public void definirCompetencias(Long idPuesto, List<CompetenciaRequeridaDTO> c) {
+        List<String> errores = validarCompetencias(c);
+        if (!errores.isEmpty()) {
+            throw new IllegalArgumentException(String.join("; ", errores));
+        }
+        Puesto puesto = puestoDAO.buscarPorId(idPuesto);
+        if (puesto == null) {
+            throw new EntidadNoEncontradaException("No se encontró el puesto con id " + idPuesto);
+        }
+
+        List<CompetenciaRequerida> nuevas = new ArrayList<>();
+        for (CompetenciaRequeridaDTO dto : c) {
+            CompetenciaRequerida cr = new CompetenciaRequerida();
+            // Lado dueño de la relación (Puesto.competenciasRequeridas es mappedBy = "puesto")
+            cr.setPuesto(puesto);
+            cr.setCompetencia(competenciaDAO.buscarPorId(dto.getIdCompetencia()));
+            cr.setPuntajeMinimoRequerido(dto.getPuntajeMinimoRequerido());
+            nuevas.add(cr);
+        }
+
+        // orphanRemoval = true: se modifica la colección existente en lugar de reemplazarla
+        if (puesto.getCompetenciasRequeridas() == null) {
+            puesto.setCompetenciasRequeridas(new ArrayList<>());
+        } else {
+            puesto.getCompetenciasRequeridas().clear();
+        }
+        puesto.getCompetenciasRequeridas().addAll(nuevas);
+        puestoDAO.modificar(puesto);
     }
 
     public Boolean tieneCuestionariosGenerados(Long idPuesto) {
         return null;
     }
 
+    /** CU009 - Flujo 2.A: devuelve TODAS las omisiones juntas. **/
+    public List<String> validarOmisiones(PuestoDTO dto) {
+        List<String> errores = new ArrayList<>();
+        if (dto == null) {
+            errores.add("Debe ingresar los datos del puesto");
+            return errores;
+        }
+        if (estaVacio(dto.getCodigo())) {
+            errores.add("Debe ingresar el código");
+        }
+        if (estaVacio(dto.getNombre())) {
+            errores.add("Debe ingresar el nombre del puesto");
+        }
+        if (estaVacio(dto.getDescripcion())) {
+            errores.add("Debe ingresar la descripción");
+        }
+        if (dto.getIdEmpresa() == null) {
+            errores.add("Debe seleccionar la empresa");
+        }
+        return errores;
+    }
+
+    /**CU009: Al menos una competencia. Cada competencia está una sola vez por puesto
+     * y las ponderaciones van entre 0 y 10. **/
+    @Transactional(readOnly = true)
+    public List<String> validarCompetencias(List<CompetenciaRequeridaDTO> competencias) {
+        List<String> errores = new ArrayList<>();
+        if (competencias == null || competencias.isEmpty()) {
+            errores.add("Debe definir al menos una competencia con su ponderación");
+            return errores;
+        }
+        List<Long> vistas = new ArrayList<>();
+        for (CompetenciaRequeridaDTO c : competencias) {
+            if (c == null || c.getIdCompetencia() == null) {
+                errores.add("Hay una competencia sin seleccionar");
+                continue;
+            }
+            Competencia comp = competenciaDAO.buscarPorId(c.getIdCompetencia());
+            if (comp == null || !Boolean.TRUE.equals(comp.getActivo())) {
+                errores.add("La competencia con id " + c.getIdCompetencia() + " no existe o no está activa");
+                continue;
+            }
+            if (!vistas.add(c.getIdCompetencia())) {
+                errores.add("La competencia " + comp.getNombre() + " está repetida (cada competencia puede existir una sola vez por puesto)");
+            }
+            Double ponderacion = c.getPuntajeMinimoRequerido();
+            if (ponderacion == null) {
+                errores.add("Debe ingresar la ponderación de la competencia " + comp.getNombre());
+            } else if (ponderacion < PONDERACION_MINIMA || ponderacion > PONDERACION_MAXIMA) {
+                errores.add("La ponderación de " + comp.getNombre() + " debe estar entre 0 y 10");
+            }
+        }
+        return errores;
+    }
     /**
      * CU025 - Paso 9 y Flujo Alternativo 9.A: recupera las competencias requeridas
      * de un puesto y valida que cada una posea al menos un factor activo con 2 o más
@@ -182,8 +298,51 @@ public class GestorPuestos {
                 .build();
     }
 
+    /**CU009 - Flujo 2.B: verifica que no existan puestos con el mismo código y/o nombre. **/
+    private void validarDuplicados(PuestoDTO dto) {
+        List<String> conflictos = new ArrayList<>();
+        if (puestoDAO.existePorCodigo(dto.getCodigo())) {
+            conflictos.add("Ya existe un puesto con el código " + dto.getCodigo());
+        }
+        if (puestoDAO.existePorNombre(dto.getNombre())) {
+            conflictos.add("Ya existe un puesto con el nombre " + dto.getNombre());
+        }
+        if (!conflictos.isEmpty()) {
+            throw new PuestoDuplicadoException(String.join(". ", conflictos));
+        }
+    }
+
+    /** CU009: los datos literales se ingresan SIEMPRE en mayúsculas.**/
+    private void normalizar(PuestoDTO dto) {
+        dto.setCodigo(aMayusculas(dto.getCodigo()));
+        dto.setNombre(aMayusculas(dto.getNombre()));
+        dto.setDescripcion(aMayusculas(dto.getDescripcion()));
+    }
+
+    private String aMayusculas(String s) {
+        if (s == null) {
+            return null;
+        }
+        return s.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private boolean estaVacio(String s) {
+        return s == null || s.isBlank();
+    }
+
     private Puesto mapearPuesto(PuestoDTO dto) {
-        return null;
+        Empresa empresa = empresaDAO.buscarPorId(dto.getIdEmpresa());
+        if (empresa == null) {
+            throw new EntidadNoEncontradaException("No se encontró la empresa con id " + dto.getIdEmpresa());
+        }
+        Puesto puesto = new Puesto();
+        puesto.setCodigo(dto.getCodigo());
+        puesto.setNombre(dto.getNombre());
+        puesto.setDescripcion(dto.getDescripcion());
+        puesto.setEmpresa(empresa);
+        puesto.setActivo(true);
+        puesto.setCompetenciasRequeridas(new ArrayList<>());
+        return puesto;
     }
 
     /**
