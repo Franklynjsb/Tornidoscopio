@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useWireframe } from "@/lib/wireframe-context"
+import { apiFetch, ApiError } from "@/lib/api"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,7 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 export type TipoDocumento = "DNI" | "LC" | "LE" | "PP"
 
 export function AutenticarUsuarioScreen() {
-  const { setCurrentScreen, setUserType, setClaveIngresoCandidato } = useWireframe()
+  const { setCurrentScreen, setUserType, setConsultorUsuario, setClaveIngresoCandidato } = useWireframe()
   const [activeTab, setActiveTab] = useState("consultor")
 
   // GestorAutenticacion.loginConsultor(u: String, p: String): Boolean
@@ -28,26 +29,76 @@ export function AutenticarUsuarioScreen() {
   const [claveIngreso, setClaveIngreso] = useState("")
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
 
-  const handleConsultorLogin = () => {
+  const handleConsultorLogin = async () => {
     setErrorMessage(null)
     if (!usuario.trim() || !password.trim()) {
       setErrorMessage("Debe ingresar su usuario y contraseña")
       return
     }
-    setUserType("consultor")
-    setCurrentScreen("dashboard")
+    setIsLoading(true)
+    try {
+      const response = await apiFetch<{ autenticado: boolean }>("/auth/consultor", {
+        method: "POST",
+        body: JSON.stringify({
+          usuario: usuario.trim(),
+          password,
+        }),
+      })
+      if (response?.autenticado) {
+        setConsultorUsuario(usuario.trim().toUpperCase())
+        setUserType("consultor")
+        setCurrentScreen("dashboard")
+      } else {
+        setErrorMessage("El usuario o la contraseña no son válidos")
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof ApiError
+          ? err.message
+          : "No se pudo conectar con el servidor de autenticación"
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  const handleCandidatoLogin = () => {
+  const handleCandidatoLogin = async () => {
     setErrorMessage(null)
-    if (!claveIngreso.trim()) {
-      setErrorMessage("Debe ingresar la Clave de Ingreso de 8 caracteres para acceder al cuestionario")
+    if (!tipoDocumento || !nroDocumento.trim() || !claveIngreso.trim()) {
+      setErrorMessage("Debe ingresar tipo de documento, número de documento y clave de ingreso")
       return
     }
-    setClaveIngresoCandidato(claveIngreso.trim().toUpperCase())
-    setUserType("candidato")
-    setCurrentScreen("cu26-completar-cuestionario")
+    const claveNormalizada = claveIngreso.trim().toUpperCase()
+    setIsLoading(true)
+    try {
+      const response = await apiFetch<{ autenticado: boolean }>("/auth/candidato", {
+        method: "POST",
+        body: JSON.stringify({
+          tipoDocumento,
+          nroDocumento: nroDocumento.trim(),
+          claveIngreso: claveNormalizada,
+        }),
+      })
+      if (response?.autenticado) {
+        setClaveIngresoCandidato(claveNormalizada)
+        setUserType("candidato")
+        setCurrentScreen("cu26-completar-cuestionario")
+      } else {
+        setErrorMessage(
+          "Los datos ingresados no son válidos o no existe un cuestionario para el Candidato"
+        )
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof ApiError
+          ? err.message
+          : "No se pudo conectar con el servidor de autenticación"
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -123,8 +174,8 @@ export function AutenticarUsuarioScreen() {
                 )}
 
                 <div className="flex gap-2 pt-2">
-                  <Button type="submit" className="w-full">
-                    Ingresar como Consultor
+                  <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Validando..." : "Ingresar como Consultor"}
                   </Button>
                 </div>
               </form>
@@ -139,7 +190,7 @@ export function AutenticarUsuarioScreen() {
                 className="space-y-4"
               >
                 <div className="space-y-2">
-                  <Label htmlFor="tipo-doc">Tipo de Documento</Label>
+                  <Label htmlFor="tipo-doc">Tipo de Documento *</Label>
                   <Select value={tipoDocumento} onValueChange={(v) => setTipoDocumento(v as TipoDocumento)}>
                     <SelectTrigger id="tipo-doc">
                       <SelectValue placeholder="Seleccione tipo" />
@@ -153,7 +204,7 @@ export function AutenticarUsuarioScreen() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="nro-doc">Número de Documento</Label>
+                  <Label htmlFor="nro-doc">Número de Documento *</Label>
                   <Input
                     id="nro-doc"
                     placeholder="Ej: 40123456"
@@ -184,8 +235,8 @@ export function AutenticarUsuarioScreen() {
                 )}
 
                 <div className="flex gap-2 pt-2">
-                  <Button type="submit" className="w-full">
-                    Ingresar al Cuestionario
+                  <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading ? "Validando..." : "Ingresar al Cuestionario"}
                   </Button>
                 </div>
               </form>

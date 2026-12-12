@@ -16,9 +16,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Gestor de lógica de negocio para puestos o funciones.
@@ -165,7 +167,7 @@ public class GestorPuestos {
             errores.add("Debe definir al menos una competencia con su ponderación");
             return errores;
         }
-        List<Long> vistas = new ArrayList<>();
+        Set<Long> vistas = new HashSet<>();
         for (CompetenciaRequeridaDTO c : competencias) {
             if (c == null || c.getIdCompetencia() == null) {
                 errores.add("Hay una competencia sin seleccionar");
