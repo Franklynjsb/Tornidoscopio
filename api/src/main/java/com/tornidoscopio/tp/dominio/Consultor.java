@@ -4,17 +4,17 @@ import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "administrador")
+@Table(name = "consultor")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Administrador {
+public class Consultor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_administrador")
+    @Column(name = "id_consultor")
     private Long id;
 
     @Column(nullable = false, unique = true, length = 15)

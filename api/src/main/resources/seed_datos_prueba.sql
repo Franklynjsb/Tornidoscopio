@@ -394,10 +394,10 @@ BEGIN
     END LOOP;
 END $$;
 
--- 11. ADMINISTRADORES
-INSERT INTO administrador (id_administrador, usuario, contrasena, activo) VALUES
-(1, 'ADMIN', 'admin123', TRUE),
-(2, 'CONSULTOR', 'consultor123', TRUE)
+-- 11. CONSULTORES (CU01)
+INSERT INTO consultor (id_consultor, usuario, contrasena, activo) VALUES
+(1, 'CONSULTOR', 'consultor123', TRUE),
+(2, 'JPEREZ',    'jperez123',    TRUE)
 ON CONFLICT DO NOTHING;
 
 -- 12. SINCRONIZAR TODAS LAS SECUENCIAS DE POSTGRESQL
@@ -415,6 +415,6 @@ SELECT setval('bloque_cuestionario_id_bloque_seq', (SELECT COALESCE(MAX(id_bloqu
 SELECT setval('respuesta_candidato_id_respuesta_seq', (SELECT COALESCE(MAX(id_respuesta), 1) FROM respuesta_candidato));
 SELECT setval('resultado_id_resultado_seq', (SELECT COALESCE(MAX(id_resultado), 1) FROM resultado));
 SELECT setval('resultado_competencia_id_res_comp_seq', (SELECT COALESCE(MAX(id_res_comp), 1) FROM resultado_competencia));
-SELECT setval('administrador_id_administrador_seq', (SELECT COALESCE(MAX(id_administrador), 1) FROM administrador));
+SELECT setval('consultor_id_consultor_seq', (SELECT COALESCE(MAX(id_consultor), 1) FROM consultor));
 
 COMMIT;

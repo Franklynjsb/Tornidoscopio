@@ -7,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AdministradorDTO {
+public class ConsultorDTO {
     private String usuario;
     private String password;
 }

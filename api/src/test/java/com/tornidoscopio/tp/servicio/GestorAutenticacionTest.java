@@ -48,20 +48,20 @@ class GestorAutenticacionTest {
     @Test
     @DisplayName("CU01 - loginConsultor válido retorna true")
     void loginConsultor_valido() {
-        when(servicioAutenticacion.validarUsuario("ADMIN", "admin123")).thenReturn(true);
+        when(servicioAutenticacion.validarUsuario("CONSULTOR", "consultor123")).thenReturn(true);
 
-        assertTrue(gestorAutenticacion.loginConsultor("ADMIN", "admin123"));
-        verify(servicioAutenticacion).validarUsuario("ADMIN", "admin123");
+        assertTrue(gestorAutenticacion.loginConsultor("CONSULTOR", "consultor123"));
+        verify(servicioAutenticacion).validarUsuario("CONSULTOR", "consultor123");
     }
 
     @Test
     @DisplayName("CU01 Paso 5.A.1 - loginConsultor inválido lanza excepción con mensaje exacto")
     void loginConsultor_invalido_lanzaExcepcion() {
-        when(servicioAutenticacion.validarUsuario("ADMIN", "mal")).thenReturn(false);
+        when(servicioAutenticacion.validarUsuario("CONSULTOR", "mal")).thenReturn(false);
 
         ReglaNegocioException ex = assertThrows(
                 ReglaNegocioException.class,
-                () -> gestorAutenticacion.loginConsultor("ADMIN", "mal")
+                () -> gestorAutenticacion.loginConsultor("CONSULTOR", "mal")
         );
         assertEquals("El usuario o la contraseña no son válidos", ex.getMessage());
     }

@@ -134,8 +134,8 @@ CREATE TABLE IF NOT EXISTS resultado_competencia (
     id_competencia BIGINT NOT NULL REFERENCES competencia(id_competencia)
 );
 
-CREATE TABLE IF NOT EXISTS administrador (
-    id_administrador BIGSERIAL PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS consultor (
+    id_consultor BIGSERIAL PRIMARY KEY,
     usuario VARCHAR(15) NOT NULL UNIQUE,
     contrasena VARCHAR(100) NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE

@@ -1,7 +1,7 @@
 package com.tornidoscopio.tp.servicio;
 
-import com.tornidoscopio.tp.dao.IAdministradorDAO;
-import com.tornidoscopio.tp.dominio.Administrador;
+import com.tornidoscopio.tp.dao.IConsultorDAO;
+import com.tornidoscopio.tp.dominio.Consultor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,11 +12,11 @@ public class AutenticadorLDAP implements IServicioAutenticacion {
     private static final int MAX_LONGITUD_USUARIO = 15;
     private static final int MAX_LONGITUD_CONTRASENA = 20;
 
-    private final IAdministradorDAO administradorDAO;
+    private final IConsultorDAO consultorDAO;
 
     @Autowired
-    public AutenticadorLDAP(IAdministradorDAO administradorDAO) {
-        this.administradorDAO = administradorDAO;
+    public AutenticadorLDAP(IConsultorDAO consultorDAO) {
+        this.consultorDAO = consultorDAO;
     }
 
     @Override
@@ -28,9 +28,9 @@ public class AutenticadorLDAP implements IServicioAutenticacion {
         if (u.length() > MAX_LONGITUD_USUARIO || p.length() > MAX_LONGITUD_CONTRASENA) {
             return false;
         }
-        Administrador admin = administradorDAO.buscarPorUsuario(u.trim());
-        return admin != null
-                && Boolean.TRUE.equals(admin.getActivo())
-                && p.equals(admin.getContrasena());
+        Consultor consultor = consultorDAO.buscarPorUsuario(u.trim());
+        return consultor != null
+                && Boolean.TRUE.equals(consultor.getActivo())
+                && p.equals(consultor.getContrasena());
     }
 }

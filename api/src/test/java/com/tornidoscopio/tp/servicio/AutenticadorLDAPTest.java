@@ -1,7 +1,7 @@
 package com.tornidoscopio.tp.servicio;
 
-import com.tornidoscopio.tp.dao.IAdministradorDAO;
-import com.tornidoscopio.tp.dominio.Administrador;
+import com.tornidoscopio.tp.dao.IConsultorDAO;
+import com.tornidoscopio.tp.dominio.Consultor;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,54 +16,54 @@ import static org.mockito.Mockito.*;
 class AutenticadorLDAPTest {
 
     @Mock
-    private IAdministradorDAO administradorDAO;
+    private IConsultorDAO consultorDAO;
 
     @InjectMocks
     private AutenticadorLDAP autenticador;
 
     @Test
-    @DisplayName("CU01 - Administrador activo con contraseña correcta retorna true")
+    @DisplayName("CU01 - Consultor activo con contraseña correcta retorna true")
     void validarUsuario_valido() {
-        Administrador admin = Administrador.builder()
+        Consultor consultor = Consultor.builder()
                 .id(1L)
-                .usuario("ADMIN")
-                .contrasena("admin123")
+                .usuario("CONSULTOR")
+                .contrasena("consultor123")
                 .activo(true)
                 .build();
-        when(administradorDAO.buscarPorUsuario("ADMIN")).thenReturn(admin);
+        when(consultorDAO.buscarPorUsuario("CONSULTOR")).thenReturn(consultor);
 
-        assertTrue(autenticador.validarUsuario("ADMIN", "admin123"));
-        verify(administradorDAO).buscarPorUsuario("ADMIN");
+        assertTrue(autenticador.validarUsuario("CONSULTOR", "consultor123"));
+        verify(consultorDAO).buscarPorUsuario("CONSULTOR");
     }
 
     @Test
     @DisplayName("CU01 - Contraseña incorrecta, inactivo, inexistente o nulos retornan false")
     void validarUsuario_invalido() {
-        Administrador admin = Administrador.builder()
+        Consultor consultor = Consultor.builder()
                 .id(1L)
-                .usuario("ADMIN")
-                .contrasena("admin123")
+                .usuario("CONSULTOR")
+                .contrasena("consultor123")
                 .activo(true)
                 .build();
-        when(administradorDAO.buscarPorUsuario("ADMIN")).thenReturn(admin);
-        when(administradorDAO.buscarPorUsuario("INEXISTENTE")).thenReturn(null);
+        when(consultorDAO.buscarPorUsuario("CONSULTOR")).thenReturn(consultor);
+        when(consultorDAO.buscarPorUsuario("INEXISTENTE")).thenReturn(null);
 
-        assertFalse(autenticador.validarUsuario("ADMIN", "incorrecta"));
-        assertFalse(autenticador.validarUsuario("INEXISTENTE", "admin123"));
-        assertFalse(autenticador.validarUsuario(null, "admin123"));
-        assertFalse(autenticador.validarUsuario("ADMIN", null));
-        assertFalse(autenticador.validarUsuario("", "admin123"));
-        assertFalse(autenticador.validarUsuario("ADMIN", ""));
+        assertFalse(autenticador.validarUsuario("CONSULTOR", "incorrecta"));
+        assertFalse(autenticador.validarUsuario("INEXISTENTE", "consultor123"));
+        assertFalse(autenticador.validarUsuario(null, "consultor123"));
+        assertFalse(autenticador.validarUsuario("CONSULTOR", null));
+        assertFalse(autenticador.validarUsuario("", "consultor123"));
+        assertFalse(autenticador.validarUsuario("CONSULTOR", ""));
 
-        admin.setActivo(false);
-        assertFalse(autenticador.validarUsuario("ADMIN", "admin123"));
+        consultor.setActivo(false);
+        assertFalse(autenticador.validarUsuario("CONSULTOR", "consultor123"));
     }
 
     @Test
     @DisplayName("CU01 - Longitudes mayores a los máximos LDAP (usuario > 15, contraseña > 20) no consultan DAO y retornan false")
     void validarUsuario_excedeLongitudesMaximas() {
-        assertFalse(autenticador.validarUsuario("USUARIO123456789", "admin123"));
-        assertFalse(autenticador.validarUsuario("ADMIN", "123456789012345678901"));
-        verifyNoInteractions(administradorDAO);
+        assertFalse(autenticador.validarUsuario("USUARIO123456789", "consultor123"));
+        assertFalse(autenticador.validarUsuario("CONSULTOR", "123456789012345678901"));
+        verifyNoInteractions(consultorDAO);
     }
 }

@@ -1,29 +1,29 @@
 package com.tornidoscopio.tp.dao;
 
-import com.tornidoscopio.tp.dominio.Administrador;
+import com.tornidoscopio.tp.dominio.Consultor;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
 /**
- * Implementación JPA del patrón DAO para la entidad {@link Administrador}.
+ * Implementación JPA del patrón DAO para la entidad {@link Consultor}.
  */
 @Repository
-public class AdministradorDAOImpl implements IAdministradorDAO {
+public class ConsultorDAOImpl implements IConsultorDAO {
 
     @PersistenceContext
     private EntityManager em;
 
     @Override
-    public Administrador buscarPorUsuario(String usuario) {
+    public Consultor buscarPorUsuario(String usuario) {
         if (usuario == null || usuario.isBlank()) {
             return null;
         }
         return em.createQuery(
-                        "SELECT a FROM Administrador a " +
-                        "WHERE a.activo = true " +
-                        "AND UPPER(a.usuario) = :usuario",
-                        Administrador.class)
+                        "SELECT c FROM Consultor c " +
+                        "WHERE c.activo = true " +
+                        "AND UPPER(c.usuario) = :usuario",
+                        Consultor.class)
                 .setParameter("usuario", usuario.trim().toUpperCase())
                 .getResultStream()
                 .findFirst()

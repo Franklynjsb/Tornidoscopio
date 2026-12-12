@@ -1,7 +1,8 @@
 package com.tornidoscopio.tp.controlador;
 
-import com.tornidoscopio.tp.dto.AdministradorDTO;
+import com.tornidoscopio.tp.dominio.TipoDocumento;
 import com.tornidoscopio.tp.dto.CandidatoClaveDTO;
+import com.tornidoscopio.tp.dto.ConsultorDTO;
 import com.tornidoscopio.tp.servicio.GestorAutenticacion;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,21 +21,29 @@ public class AutenticacionController {
         this.gestorAutenticacion = gestorAutenticacion;
     }
 
-    @PostMapping({"/consultor", "/admin"})
-    public Map<String, Boolean> loginConsultor(@RequestBody(required = false) AdministradorDTO request) {
-        String usuario = request != null ? request.getUsuario() : null;
-        String password = request != null ? request.getPassword() : null;
+    @PostMapping("/consultor")
+    public Map<String, Boolean> loginConsultor(@RequestBody(required = false) ConsultorDTO request) {
+        String usuario = null;
+        String password = null;
+        if (request != null) {
+            usuario = request.getUsuario();
+            password = request.getPassword();
+        }
         Boolean autenticado = gestorAutenticacion.loginConsultor(usuario, password);
         return Map.of("autenticado", Boolean.TRUE.equals(autenticado));
     }
 
     @PostMapping("/candidato")
     public Map<String, Boolean> loginCandidato(@RequestBody(required = false) CandidatoClaveDTO request) {
-        Boolean autenticado = gestorAutenticacion.loginCandidato(
-                request != null ? request.getTipoDocumento() : null,
-                request != null ? request.getNroDocumento() : null,
-                request != null ? request.getClaveIngreso() : null
-        );
+        TipoDocumento tipoDocumento = null;
+        String nroDocumento = null;
+        String claveIngreso = null;
+        if (request != null) {
+            tipoDocumento = request.getTipoDocumento();
+            nroDocumento = request.getNroDocumento();
+            claveIngreso = request.getClaveIngreso();
+        }
+        Boolean autenticado = gestorAutenticacion.loginCandidato(tipoDocumento, nroDocumento, claveIngreso);
         return Map.of("autenticado", Boolean.TRUE.equals(autenticado));
     }
 }
