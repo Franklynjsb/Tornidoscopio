@@ -323,7 +323,13 @@ INSERT INTO resultado_competencia (id_res_comp, puntaje_obtenido, puntaje_requer
 (10, 8.0, 5.0, 5, 4)
 ON CONFLICT DO NOTHING;
 
--- 13. SINCRONIZAR SECUENCIAS DE POSTGRESQL (para que los próximos INSERT automáticos no choquen)
+-- 13. CONSULTORES (CU01)
+INSERT INTO consultor (id_consultor, usuario, contrasena, activo) VALUES
+(1, 'CONSULTOR', 'consultor123', TRUE),
+(2, 'JPEREZ',    'jperez123',    TRUE)
+ON CONFLICT DO NOTHING;
+
+-- 14. SINCRONIZAR SECUENCIAS DE POSTGRESQL (para que los próximos INSERT automáticos no choquen)
 SELECT setval('empresa_id_empresa_seq', (SELECT COALESCE(MAX(id_empresa), 1) FROM empresa));
 SELECT setval('puesto_id_puesto_seq', (SELECT COALESCE(MAX(id_puesto), 1) FROM puesto));
 SELECT setval('competencia_id_competencia_seq', (SELECT COALESCE(MAX(id_competencia), 1) FROM competencia));
@@ -338,5 +344,6 @@ SELECT setval('bloque_cuestionario_id_bloque_seq', (SELECT COALESCE(MAX(id_bloqu
 SELECT setval('respuesta_candidato_id_respuesta_seq', (SELECT COALESCE(MAX(id_respuesta), 1) FROM respuesta_candidato));
 SELECT setval('resultado_id_resultado_seq', (SELECT COALESCE(MAX(id_resultado), 1) FROM resultado));
 SELECT setval('resultado_competencia_id_res_comp_seq', (SELECT COALESCE(MAX(id_res_comp), 1) FROM resultado_competencia));
+SELECT setval('consultor_id_consultor_seq', (SELECT COALESCE(MAX(id_consultor), 1) FROM consultor));
 
 COMMIT;
