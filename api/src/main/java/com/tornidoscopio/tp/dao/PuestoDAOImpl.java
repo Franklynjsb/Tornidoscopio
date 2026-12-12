@@ -6,6 +6,7 @@ import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Implementación JPA del patrón DAO para la entidad {@link Puesto}.
@@ -76,5 +77,28 @@ public class PuestoDAOImpl implements IPuestoDAO {
             return null;
         }
         return em.find(Puesto.class, id);
+    }
+
+    /** CU009 - Flujo 2.B: existencia de código. Se consideran también
+     * los puestos dados de baja por restricción UNIQUE en la base.**/
+    @Override
+    public boolean existePorCodigo(String codigo) {
+        Long cantidad = em.createQuery(
+                        "SELECT COUNT(p) FROM Puesto p WHERE UPPER(p.codigo) = UPPER(:codigo)",
+                        Long.class)
+                .setParameter("codigo", Optional.ofNullable(codigo).map(String::trim).orElse(""))
+                .getSingleResult();
+        return cantidad > 0;
+    }
+
+    /** CU009 - Flujo 2.B: existencia de nombre, también contra puestos dados de baja. **/
+    @Override
+    public boolean existePorNombre(String nombre) {
+        Long cantidad = em.createQuery(
+                        "SELECT COUNT(p) FROM Puesto p WHERE UPPER(p.nombre) = UPPER(:nombre)",
+                        Long.class)
+                .setParameter("nombre", Optional.ofNullable(nombre).map(String::trim).orElse(""))
+                .getSingleResult();
+        return cantidad > 0;
     }
 }

@@ -28,6 +28,11 @@ public class GlobalExceptionHandler {
         return construirRespuesta(HttpStatus.CONFLICT, "PREGUNTA_DUPLICADA", ex.getMessage(), null);
     }
 
+    @ExceptionHandler(PuestoDuplicadoException.class)
+    public ResponseEntity<Map<String, Object>> manejarPuestoDuplicado(PuestoDuplicadoException ex) {
+        return construirRespuesta(HttpStatus.CONFLICT, "PUESTO_DUPLICADO", ex.getMessage(), null);
+    }
+
     @ExceptionHandler(CompetenciasNoEvaluablesException.class)
     public ResponseEntity<Map<String, Object>> manejarCompetenciasNoEvaluables(CompetenciasNoEvaluablesException ex) {
         return construirRespuesta(
