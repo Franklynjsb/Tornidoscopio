@@ -10,7 +10,9 @@ ARG JAR_FILE=target/tp-0.0.1-SNAPSHOT.jar
 COPY --from=build /app/${JAR_FILE} app.jar
 
 # Seguridad: crear usuario no‑root
-RUN groupadd -r appgroup && useradd -r -g appgroup appuser && chown -R appuser:appgroup /app
+#RUN groupadd -r appgroup && useradd -r -g appgroup appuser && chown -R appuser:appgroup /app
+RUN mvn -B clean package -DskipTests || (sleep 20 && mvn -B clean package -DskipTests)
+
 USER appuser
 
 EXPOSE 8080
