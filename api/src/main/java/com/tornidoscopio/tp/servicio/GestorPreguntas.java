@@ -242,6 +242,7 @@ public class GestorPreguntas {
     }
 
     // CU021 - Flujo Alternativo 1.A.1: inicia CU033 - Generar pregunta con IA
+    @Transactional(readOnly = true)
     public PreguntaSugeridaDTO generarPreguntaIA(Long idCompetencia, Long idFactor, String descripcion, Long idOpcionRespuesta) {
         Competencia competencia = competenciaDAO.buscarPorId(idCompetencia);
         Factor factor = factorDAO.buscarPorId(idFactor);

@@ -58,6 +58,11 @@ public class GlobalExceptionHandler {
         return construirRespuesta(HttpStatus.INTERNAL_SERVER_ERROR, "ERROR_EXPORTACION", ex.getMessage(), null);
     }
 
+    @ExceptionHandler(ServicioIAException.class)
+    public ResponseEntity<Map<String, Object>> manejarServicioIA(ServicioIAException ex) {
+        return construirRespuesta(HttpStatus.SERVICE_UNAVAILABLE, "ERROR_SERVICIO_IA", ex.getMessage(), null);
+    }
+
     private ResponseEntity<Map<String, Object>> construirRespuesta(
             HttpStatus status,
             String codigo,
