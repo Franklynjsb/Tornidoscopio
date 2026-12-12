@@ -43,23 +43,23 @@ Tornidoscopio-main/
 
 De acuerdo con el enunciado de Desarrollo de Software, el sistema abarca los siguientes Casos de Uso:
 
-| Código | Caso de Uso | Gestor / Clase Responsable (`servicio`) | Estado |
-| :--- | :--- | :--- | :--- |
-| **CU 01** | Autenticar usuario (Consultor y Candidato) | `GestorAutenticacion` | Próxima Entrega |
-| **CU 06** | Importar candidatos (CSV) | `ImportadorCandidatos` | Próxima Entrega |
-| **CU 09** | Dar de alta puesto | `GestorPuestos` | Próxima Entrega |
-| **CU 13** | Dar de alta competencia | `GestorCompetencias` | **Implementado** |
-| **CU 17** | Dar de alta factor | `GestorFactores` | **Implementado** |
-| **CU 20** | Gestionar preguntas | `GestorPreguntas` | **Implementado** |
-| **CU 21** | Dar de alta pregunta | `GestorPreguntas` | **Implementado** |
-| **CU 22** | Modificar pregunta | `GestorPreguntas` | **Implementado** |
-| **CU 23** | Dar de baja pregunta | `GestorPreguntas` + `AuditorLog` | **Implementado** |
-| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` | **Implementado** |
-| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` | **Implementado** |
-| **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` | **Implementado** |
-| **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` | **Implementado** |
-| **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` | **Implementado** |
-| **CU 33** | Generar pregunta con IA *(Opcional)* | `GestorPreguntas` + `GeneradorPreguntasIA` | Opcional / Próxima Entrega |
+| Código | Caso de Uso | Gestor / Clase Responsable (`servicio`) |
+| :--- | :--- | :--- |
+| **CU 01** | Autenticar usuario (Consultor y Candidato) | `GestorAutenticacion` + `AutenticadorLDAP` |
+| **CU 06** | Importar candidatos (CSV) | `ImportadorCandidatos` |
+| **CU 09** | Dar de alta puesto | `GestorPuestos` |
+| **CU 13** | Dar de alta competencia | `GestorCompetencias` |
+| **CU 17** | Dar de alta factor | `GestorFactores` |
+| **CU 20** | Gestionar preguntas | `GestorPreguntas` |
+| **CU 21** | Dar de alta pregunta | `GestorPreguntas` |
+| **CU 22** | Modificar pregunta | `GestorPreguntas` + `AuditorLog` |
+| **CU 23** | Dar de baja pregunta | `GestorPreguntas` + `AuditorLog` |
+| **CU 24** | Gestionar opciones de respuestas | `GestorOpcionesRespuesta` |
+| **CU 29** | Dar de alta opción de respuesta | `GestorOpcionesRespuesta` |
+| **CU 25** | Evaluar candidatos | `GestorEvaluacion` + `GestorPuestos` |
+| **CU 26** | Completar cuestionario | `GestorCompletarCuestionario` |
+| **CU 28** | Emitir orden de mérito | `GestorReportes` + `GestorPuestos` |
+| **CU 33** | Generar pregunta con IA *(Opcional)* | `GestorPreguntas` + `GeneradorPreguntasIA` |
 
 ---
 
@@ -72,7 +72,13 @@ El sistema puede conectarse tanto a una instancia local de PostgreSQL 16 como a 
    - Crear una base de datos llamada `capital_humano`.
    - Ejecutar los scripts ubicados en `api/src/main/resources/` en el siguiente orden:
      1. `esquema_capital.sql` (creación de tablas y restricciones).
-     2. `seed_capital.sql` (datos iniciales de prueba: empresas, competencias, factores, opciones de respuesta, preguntas, puestos y candidatos).
+     2. `seed_capital.sql` (datos iniciales de prueba: empresas, competencias, factores, opciones de respuesta, preguntas, puestos, candidatos, cuestionarios y consultores).
+
+   **Credenciales iniciales de prueba (`seed_capital.sql`):**
+   - **Consultores:** `CONSULTOR / consultor123` y `JPEREZ / jperez123`
+   - **Candidatos con cuestionario disponible (CU 26):**
+     - `DNI 39700707` — Clave `CLAVE007` *(estado `ACTIVO`)*
+     - `LC 38900909` — Clave `CLAVE009` *(estado `EN_PROCESO`)*
 
 2. **Variables de conexión (`api/src/main/resources/application.properties`):**
    El backend toma las credenciales desde variables de entorno (o usa por defecto `localhost:5432/capital_humano` con usuario y clave `postgres`):
@@ -126,12 +132,18 @@ El frontend se ejecuta en el puerto **`3000`** y consume la API del backend en `
 El backend cuenta con **pruebas unitarias** (con JUnit 5 y Mockito) y **pruebas de integración** contra PostgreSQL (anotadas con `@SpringBootTest` y `@Transactional` para realizar rollback automático al finalizar cada test):
 
 - **Tests Unitarios** (no requieren conexión a base de datos):
-  - `GestorPreguntasTest` (CU020, CU021, CU022 y CU023)
-  - `GestorEvaluacionTest` y `GestorPuestosTest` (CU025)
-  - `GestorCompletarCuestionarioTest`, `CuestionarioDomainTest` y `FactorTest` (CU026)
-  - `GestorReportesTest` (CU028)
+  - `GestorAutenticacionTest` y `AutenticadorLDAPTest` (CU01)
+  - `ImportadorCandidatosTest` (CU06)
+  - `GestorPuestosTest` (CU09 y CU25)
+  - `GestorCompetenciasTest`, `GestorFactoresTest` y `CompetenciaFactorControllerTest` (CU13 y CU17)
+  - `GestorPreguntasTest` (CU20, CU21, CU22 y CU23)
+  - `GestorOpcionesRespuestaTest` (CU24 y CU29)
+  - `GestorEvaluacionTest` (CU25)
+  - `GestorCompletarCuestionarioTest`, `CuestionarioDomainTest` y `FactorTest` (CU26)
+  - `GestorReportesTest` (CU28)
 
 - **Tests de Integración** (se activan automáticamente cuando está configurada la variable de entorno `DB_URL`):
+  - `CU013yCU017IntegracionTest`
   - `CU020yCU021IntegracionTest`
   - `CU025IntegracionTest`
   - `CU026IntegracionTest`

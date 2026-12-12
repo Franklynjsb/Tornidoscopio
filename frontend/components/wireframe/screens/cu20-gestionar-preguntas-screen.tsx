@@ -303,7 +303,7 @@ export function GestionarPreguntasScreen() {
                         <Button
                           size="sm"
                           variant="outline"
-                          title="CU22 - Modificar Pregunta"
+                          title="Modificar Pregunta"
                           onClick={(e) => {
                             e.stopPropagation()
                             setSelectedPreguntaId(pregunta.id)
@@ -316,7 +316,7 @@ export function GestionarPreguntasScreen() {
                         <Button
                           size="sm"
                           variant="outline"
-                          title="CU23 - Dar de Baja Pregunta"
+                          title="Eliminar Pregunta"
                           className="text-destructive hover:bg-destructive/10"
                           onClick={(e) => {
                             e.stopPropagation()
