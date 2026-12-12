@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { AlertCircle, CheckCircle2, Sparkles } from "lucide-react"
+import { AlertCircle, CheckCircle2, Loader2, Sparkles } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // Alineado con DiagramaSecuenciaCU021.puml y DiagramaDeClases.puml:
@@ -97,8 +97,10 @@ export function AltaPreguntaScreen() {
   const [ponderaciones, setPonderaciones] = useState<Record<number, string>>({})
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGeneratingIA, setIsGeneratingIA] = useState(false)
   const [validationMessages, setValidationMessages] = useState<string[]>([])
   const [iaBanner, setIaBanner] = useState<string | null>(null)
+  const [iaErrorMessage, setIaErrorMessage] = useState<string | null>(null)
   const [showSuccess, setShowSuccess] = useState(false)
   const [duplicateMessage, setDuplicateMessage] = useState<string | null>(null)
   const [showPonderacionError, setShowPonderacionError] = useState(false)
@@ -139,13 +141,18 @@ export function AltaPreguntaScreen() {
   const handleGenerarConIA = async () => {
     setValidationMessages([])
     setIaBanner(null)
-    if (!idCompetencia || !idFactor || !idOpcionRespuesta) {
-      setValidationMessages([
-        "Para generar una pregunta con IA debe seleccionar primero Competencia, Factor y Opción de Respuesta.",
-      ])
+    setIaErrorMessage(null)
+
+    const omisionesIA: string[] = []
+    if (!idCompetencia) omisionesIA.push("Debe seleccionar una Competencia para generar con IA.")
+    if (!idFactor) omisionesIA.push("Debe seleccionar un Factor para generar con IA.")
+    if (!idOpcionRespuesta) omisionesIA.push("Debe seleccionar una Opción de Respuesta para generar con IA.")
+    if (omisionesIA.length > 0) {
+      setValidationMessages(omisionesIA)
       return
     }
 
+    setIsGeneratingIA(true)
     try {
       const sugerida = await apiFetch<PreguntaSugeridaDTO | null>("/preguntas/generar-ia", {
         method: "POST",
@@ -157,29 +164,26 @@ export function AltaPreguntaScreen() {
         }),
       })
 
-      if (sugerida && sugerida.nombrePregunta) {
-        setNombre(sugerida.nombrePregunta)
-        setEnunciado(sugerida.enunciado || "")
-        setDescripcion(sugerida.descripcion || "")
-      } else {
-        const compObj = competencias.find((c) => c.id === Number(idCompetencia))
-        const facObj = factores.find((f) => f.id === Number(idFactor))
-        setNombre(`EVALUACION DE ${facObj?.nombre || "FACTOR"}`)
-        setEnunciado(
-          `EN UN ESCENARIO DE ${compObj?.nombre || "TRABAJO"}, ¿LA APLICACION DE BUENAS PRACTICAS DE ${
-            facObj?.nombre || "GESTION"
-          } MEJORA EL CUMPLIMIENTO DE LOS OBJETIVOS DEL PROYECTO?`
-        )
-        setDescripcion(
-          descripcion.trim() ||
-            `PREGUNTA SUGERIDA POR IA PARA EVALUAR ${facObj?.nombre} DENTRO DE ${compObj?.nombre}.`
-        )
+      if (!sugerida || !sugerida.nombrePregunta || !sugerida.enunciado) {
+        setIaErrorMessage("Ocurrió un error al comunicarse con el servicio de IA. Intente nuevamente más tarde")
+        return
       }
+
+      setNombre(sugerida.nombrePregunta.toUpperCase())
+      setEnunciado(sugerida.enunciado.toUpperCase())
+      setDescripcion((sugerida.descripcion || "").toUpperCase())
       setIaBanner(
         "Sugerencia generada con IA. Puede revisar y editar los campos antes de presionar Aceptar."
       )
-    } catch {
-      setValidationMessages(["No se pudo generar la sugerencia con IA."])
+    } catch (err) {
+      // CU033 Flujo Alternativo 4.A: mensaje emergente ante error de comunicación con el servicio de IA
+      const mensaje =
+        err instanceof ApiError && err.message
+          ? err.message
+          : "Ocurrió un error al comunicarse con el servicio de IA. Intente nuevamente más tarde"
+      setIaErrorMessage(mensaje)
+    } finally {
+      setIsGeneratingIA(false)
     }
   }
 
@@ -256,9 +260,13 @@ export function AltaPreguntaScreen() {
             Complete los datos de la pregunta y las ponderaciones de sus opciones de respuesta
           </p>
         </div>
-        <Button variant="outline" className="gap-2" onClick={handleGenerarConIA}>
-          <Sparkles className="h-4 w-4 text-primary" />
-          Generar con IA
+        <Button variant="outline" className="gap-2" onClick={handleGenerarConIA} disabled={isGeneratingIA || isSubmitting}>
+          {isGeneratingIA ? (
+            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          ) : (
+            <Sparkles className="h-4 w-4 text-primary" />
+          )}
+          {isGeneratingIA ? "Generando con IA..." : "Generar con IA"}
         </Button>
       </div>
 
@@ -505,6 +513,22 @@ export function AltaPreguntaScreen() {
           </DialogHeader>
           <DialogFooter>
             <Button onClick={() => setShowPonderacionError(false)}>Aceptar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* CU033 Flujo Alternativo 4.A: Error de comunicación con el servicio de IA */}
+      <Dialog open={!!iaErrorMessage} onOpenChange={() => setIaErrorMessage(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="h-5 w-5" />
+              Error en el Servicio de IA
+            </DialogTitle>
+            <DialogDescription>{iaErrorMessage}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setIaErrorMessage(null)}>Aceptar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
