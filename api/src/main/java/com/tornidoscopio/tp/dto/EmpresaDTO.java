@@ -13,5 +13,7 @@ public class EmpresaDTO {
     private String cuit;
 
     public EmpresaDTO(Long id, String nombre) {
+        this.id=id;
+        this.nombre=nombre;
     }
 }
