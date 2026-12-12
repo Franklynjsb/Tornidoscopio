@@ -243,14 +243,12 @@ export function ModificarPreguntaScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Modificar Pregunta</h1>
-          <p className="text-muted-foreground">
-            Modifique los datos de la pregunta y las ponderaciones de sus opciones de respuesta
-          </p>
-        </div>
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Modificar Pregunta</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
+          Modifique los datos de la pregunta y las ponderaciones de sus opciones de respuesta
+        </p>
       </div>
 
       {validationMessages.length > 0 && (
@@ -397,7 +395,7 @@ export function ModificarPreguntaScreen() {
                       {selectedOpcionRespuesta.items.map((item) => (
                         <TableRow key={item.id}>
                           <TableCell className="font-mono text-center">{item.ordenVisualizacion}</TableCell>
-                          <TableCell>{item.descripcion}</TableCell>
+                          <TableCell className="whitespace-normal min-w-[140px]">{item.descripcion}</TableCell>
                           <TableCell>
                             <Input
                               type="number"
@@ -407,7 +405,7 @@ export function ModificarPreguntaScreen() {
                               placeholder="0"
                               value={ponderaciones[item.id] ?? ""}
                               onChange={(e) => handlePonderacionChange(item.id, e.target.value)}
-                              className="w-full"
+                              className="w-full min-w-[80px]"
                             />
                           </TableCell>
                         </TableRow>
@@ -436,11 +434,11 @@ export function ModificarPreguntaScreen() {
         </div>
       )}
 
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={handleVolver}>
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={handleVolver}>
           Cancelar
         </Button>
-        <Button onClick={handleSubmit} disabled={isLoading || isSubmitting || !selectedPreguntaId}>
+        <Button className="w-full sm:w-auto" onClick={handleSubmit} disabled={isLoading || isSubmitting || !selectedPreguntaId}>
           {isSubmitting ? "Guardando..." : "Aceptar"}
         </Button>
       </div>

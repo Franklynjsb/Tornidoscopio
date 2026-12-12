@@ -149,7 +149,7 @@ export function Sidebar({
     <>
       {/* Sidebar colapsable en pantallas medianas y grandes */}
       {desktopOpen && (
-        <aside className="hidden md:flex h-screen w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+        <aside className="hidden md:flex h-dvh w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
           {sidebarContent("desktop")}
         </aside>
       )}
@@ -162,7 +162,7 @@ export function Sidebar({
             onClick={onClose}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex h-full w-64 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl">
+          <aside className="relative z-10 flex h-dvh w-72 max-w-[85vw] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground shadow-xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
             {sidebarContent("mobile")}
           </aside>
         </div>

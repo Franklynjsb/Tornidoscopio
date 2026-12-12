@@ -122,5 +122,28 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+  img, video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  @media (pointer: coarse) {
+    :where(
+      button:not([role="radio"]):not([role="checkbox"]):not([role="switch"]),
+      select,
+      input:not([type="checkbox"]):not([type="radio"])
+    ) {
+      min-block-size: 44px;
+    }
   }
 }

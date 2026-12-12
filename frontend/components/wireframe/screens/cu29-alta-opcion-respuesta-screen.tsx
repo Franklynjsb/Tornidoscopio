@@ -152,10 +152,10 @@ export function AltaOpcionRespuestaScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Dar de Alta Opción de Respuesta</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Dar de Alta Opción de Respuesta</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Complete el nombre, la descripción y la lista de opciones con orden de visualización consecutivo
         </p>
       </div>
@@ -210,15 +210,15 @@ export function AltaOpcionRespuestaScreen() {
 
           {/* Lista de Opciones (ItemOpcion: orden de visualización + descripción) */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <div>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between space-y-0">
+              <div className="min-w-0">
                 <CardTitle>Lista de Opciones</CardTitle>
                 <CardDescription>
                   Agregue al menos 2 opciones con orden consecutivo desde 1 y descripciones únicas
                 </CardDescription>
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={handleAddItem}>
-                <Plus className="h-4 w-4 mr-1" />
+              <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto shrink-0" onClick={handleAddItem}>
+                <Plus className="h-4 w-4 mr-1" aria-hidden="true" />
                 Agregar
               </Button>
             </CardHeader>
@@ -241,7 +241,7 @@ export function AltaOpcionRespuestaScreen() {
                           step="1"
                           value={item.ordenVisualizacion}
                           onChange={(e) => handleItemChange(item.rowKey, "ordenVisualizacion", e.target.value)}
-                          className="font-mono text-center"
+                          className="font-mono text-center min-w-[64px]"
                         />
                       </TableCell>
                       <TableCell>
@@ -250,7 +250,7 @@ export function AltaOpcionRespuestaScreen() {
                           value={item.descripcion}
                           onChange={(e) => handleItemChange(item.rowKey, "descripcion", e.target.value)}
                           maxLength={MAX_LEN_DESCRIPCION_ITEM}
-                          className="uppercase"
+                          className="uppercase min-w-[160px]"
                         />
                       </TableCell>
                       <TableCell className="text-right">
@@ -261,8 +261,9 @@ export function AltaOpcionRespuestaScreen() {
                           className="text-destructive hover:bg-destructive/10"
                           onClick={() => handleRemoveItem(item.rowKey)}
                           title="Quitar opción"
+                          aria-label="Quitar opción"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -284,15 +285,16 @@ export function AltaOpcionRespuestaScreen() {
           </Card>
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <Button
             type="button"
             variant="outline"
+            className="w-full sm:w-auto"
             onClick={() => setCurrentScreen("cu24-gestionar-opciones-respuesta")}
           >
             Cancelar
           </Button>
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
             {isSubmitting ? "Guardando..." : "Aceptar"}
           </Button>
         </div>

@@ -80,17 +80,17 @@ export function GestionarOpcionesRespuestaScreen() {
   }, [refreshOpcionesRespuesta])
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Gestionar Opciones de Respuestas</h1>
-          <p className="text-muted-foreground">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Gestionar Opciones de Respuestas</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Busque opciones de respuesta por nombre para crear nuevas, modificar o dar de baja
           </p>
         </div>
         {/* Flujo Alternativo 3.A: Invoca CU029 - Dar de alta Opción de Respuesta */}
-        <Button onClick={() => setCurrentScreen("cu29-alta-opcion-respuesta")}>
-          <Plus className="h-4 w-4 mr-2" />
+        <Button className="w-full sm:w-auto shrink-0" onClick={() => setCurrentScreen("cu29-alta-opcion-respuesta")}>
+          <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
           Nuevo
         </Button>
       </div>
@@ -128,9 +128,9 @@ export function GestionarOpcionesRespuestaScreen() {
                 className="uppercase"
               />
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="flex flex-wrap gap-2 mt-4">
               <Button type="submit" disabled={isLoading}>
-                <Search className="h-4 w-4 mr-2" />
+                <Search className="h-4 w-4 mr-2" aria-hidden="true" />
                 {isLoading ? "Buscando..." : "Buscar"}
               </Button>
               <Button
@@ -185,14 +185,14 @@ export function GestionarOpcionesRespuestaScreen() {
                         className="h-4 w-4"
                       />
                     </TableCell>
-                    <TableCell className="font-medium text-sm">{opcion.nombre}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground max-w-md">
+                    <TableCell className="font-medium text-sm whitespace-normal min-w-[140px]">{opcion.nombre}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground whitespace-normal min-w-[180px] max-w-md">
                       {opcion.descripcion}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-normal min-w-[200px]">
                       <div className="flex flex-wrap gap-1">
                         {(opcion.items || []).map((item) => (
-                          <Badge key={item.id ?? item.ordenVisualizacion} variant="secondary" className="text-xs font-normal">
+                          <Badge key={item.id ?? item.ordenVisualizacion} variant="secondary" className="text-xs font-normal whitespace-normal text-left">
                             {item.ordenVisualizacion}. {item.descripcion}
                           </Badge>
                         ))}
@@ -236,7 +236,7 @@ export function GestionarOpcionesRespuestaScreen() {
 
       {/* Observaciones: En cualquier flujo el actor puede presionar Salir sin guardar */}
       <div className="flex justify-end">
-        <Button variant="outline" onClick={() => setCurrentScreen("dashboard")}>
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")}>
           Salir
         </Button>
       </div>

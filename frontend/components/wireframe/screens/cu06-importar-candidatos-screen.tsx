@@ -84,10 +84,10 @@ export function ImportarCandidatosScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Importar Candidatos</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Importar Candidatos</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Importe candidatos desde el archivo CSV proveniente del Sistema de Gestión de Candidatos y CV
         </p>
       </div>
@@ -109,8 +109,8 @@ export function ImportarCandidatosScreen() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="rounded-xl border-2 border-dashed border-border bg-muted/40 p-8 text-center">
-            <Upload className="mx-auto mb-3 h-9 w-9 text-primary" />
+          <div className="rounded-xl border-2 border-dashed border-border bg-muted/40 p-5 sm:p-8 text-center">
+            <Upload className="mx-auto mb-3 h-9 w-9 text-primary" aria-hidden="true" />
             <Label htmlFor="candidate-file" className="block cursor-pointer font-medium text-foreground">
               Seleccionar archivo CSV de candidatos
             </Label>
@@ -119,16 +119,16 @@ export function ImportarCandidatosScreen() {
               id="candidate-file"
               type="file"
               accept=".csv"
-              className="mx-auto mt-4 max-w-xs"
+              className="mx-auto mt-4 w-full max-w-xs"
               onChange={handleFile}
             />
           </div>
 
           {selectedFile && (
-            <div className="flex items-center gap-3 rounded-lg border p-3">
-              <FileSpreadsheet className="h-5 w-5 text-primary" />
-              <span className="flex-1 truncate text-sm font-medium">{selectedFile.name}</span>
-              <Badge variant="secondary">Listo para procesar</Badge>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 rounded-lg border p-3">
+              <FileSpreadsheet className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate text-sm font-medium">{selectedFile.name}</span>
+              <Badge variant="secondary" className="shrink-0">Listo para procesar</Badge>
             </div>
           )}
 
@@ -181,9 +181,10 @@ export function ImportarCandidatosScreen() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t pt-4">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t pt-4">
             <Button
               variant="outline"
+              className="w-full sm:w-auto"
               disabled={isLoading}
               onClick={() => {
                 setSelectedFile(null)
@@ -194,7 +195,7 @@ export function ImportarCandidatosScreen() {
             >
               Cancelar
             </Button>
-            <Button onClick={handleImportar} disabled={!selectedFile || isLoading}>
+            <Button className="w-full sm:w-auto" onClick={handleImportar} disabled={!selectedFile || isLoading}>
               {isLoading ? "Importando..." : "Importar Candidatos"}
             </Button>
           </div>

@@ -154,16 +154,16 @@ export function GestionarPreguntasScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Gestionar Preguntas</h1>
-          <p className="text-muted-foreground">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Gestionar Preguntas</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Busque preguntas por competencia, factor o nombre para dar de alta, modificar o dar de baja
           </p>
         </div>
-        <Button onClick={() => setCurrentScreen("cu21-alta-pregunta")}>
-          <Plus className="h-4 w-4 mr-2" />
+        <Button className="w-full sm:w-auto shrink-0" onClick={() => setCurrentScreen("cu21-alta-pregunta")}>
+          <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
           Nueva Pregunta
         </Button>
       </div>
@@ -237,9 +237,9 @@ export function GestionarPreguntasScreen() {
               />
             </div>
           </div>
-          <div className="flex gap-2 mt-4">
+          <div className="flex flex-wrap gap-2 mt-4">
             <Button onClick={handleSearch} disabled={isLoading}>
-              <Search className="h-4 w-4 mr-2" />
+              <Search className="h-4 w-4 mr-2" aria-hidden="true" />
               {isLoading ? "Buscando..." : "Buscar"}
             </Button>
             <Button
@@ -295,7 +295,7 @@ export function GestionarPreguntasScreen() {
                     </TableCell>
                     <TableCell className="text-sm">{pregunta.nombreCompetencia}</TableCell>
                     <TableCell className="text-sm">{pregunta.nombreFactor}</TableCell>
-                    <TableCell className="text-sm max-w-md">
+                    <TableCell className="text-sm whitespace-normal min-w-[180px] max-w-md">
                       <p className="font-medium">{pregunta.nombre}</p>
                     </TableCell>
                     <TableCell className="text-right">
@@ -345,7 +345,7 @@ export function GestionarPreguntasScreen() {
       )}
 
       <div className="flex justify-end">
-        <Button variant="outline" onClick={() => setCurrentScreen("dashboard")}>
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")}>
           Salir
         </Button>
       </div>

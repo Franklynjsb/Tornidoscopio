@@ -90,10 +90,10 @@ export function AltaCompetenciaScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6 max-w-3xl">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Dar de Alta Competencia</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Dar de Alta Competencia</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Registre una nueva competencia en el catálogo
         </p>
       </div>
@@ -153,11 +153,11 @@ export function AltaCompetenciaScreen() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4 border-t">
-            <Button variant="outline" onClick={() => setCurrentScreen("dashboard")} disabled={isSubmitting}>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t">
+            <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")} disabled={isSubmitting}>
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting}>
+            <Button className="w-full sm:w-auto" onClick={handleSubmit} disabled={isSubmitting}>
               {isSubmitting ? "Guardando..." : "Aceptar"}
             </Button>
           </div>

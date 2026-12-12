@@ -102,13 +102,13 @@ export function AutenticarUsuarioScreen() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-muted to-background p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-muted to-background p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-primary rounded-xl flex items-center justify-center mb-2">
-            <span className="text-2xl font-bold text-primary-foreground">CH</span>
+          <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-primary rounded-xl flex items-center justify-center mb-1 sm:mb-2">
+            <span className="text-xl sm:text-2xl font-bold text-primary-foreground">CH</span>
           </div>
-          <CardTitle className="text-2xl">Capit@l Humano</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl">Capit@l Humano</CardTitle>
           <CardDescription>
             Sistema de Gestión de Evaluaciones de Perfiles
           </CardDescription>
@@ -122,14 +122,20 @@ export function AutenticarUsuarioScreen() {
             }}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="consultor" className="flex items-center gap-2">
-                <User className="h-4 w-4" />
-                Usuario Consultor
+            <TabsList className="grid w-full grid-cols-2 h-auto mb-5 sm:mb-6">
+              <TabsTrigger
+                value="consultor"
+                className="flex items-center justify-center gap-1.5 py-2 px-2 text-xs sm:text-sm whitespace-normal text-center leading-tight min-h-10"
+              >
+                <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Usuario Consultor</span>
               </TabsTrigger>
-              <TabsTrigger value="candidato" className="flex items-center gap-2">
-                <ClipboardList className="h-4 w-4" />
-                Realizar Cuestionario
+              <TabsTrigger
+                value="candidato"
+                className="flex items-center justify-center gap-1.5 py-2 px-2 text-xs sm:text-sm whitespace-normal text-center leading-tight min-h-10"
+              >
+                <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Realizar Cuestionario</span>
               </TabsTrigger>
             </TabsList>
 

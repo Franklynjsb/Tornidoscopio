@@ -183,7 +183,7 @@ export function CompletarCuestionarioScreen() {
   // Si aún no se inició un cuestionario válido (o falló la clave), permite ingresar/corregir la clave
   if (!cuestionarioDTO) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-muted to-background p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-muted to-background p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto w-14 h-14 bg-primary rounded-xl flex items-center justify-center mb-2">
@@ -241,13 +241,13 @@ export function CompletarCuestionarioScreen() {
 
   if (showInstrucciones) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-muted to-background p-4">
+      <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-muted to-background p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
         <Card className="w-full max-w-2xl">
           <CardHeader className="text-center">
-            <div className="mx-auto w-16 h-16 bg-primary rounded-xl flex items-center justify-center mb-2">
-              <span className="text-2xl font-bold text-primary-foreground">CH</span>
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-primary rounded-xl flex items-center justify-center mb-2">
+              <span className="text-xl sm:text-2xl font-bold text-primary-foreground">CH</span>
             </div>
-            <CardTitle className="text-2xl">Instrucciones del Cuestionario</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl">Instrucciones del Cuestionario</CardTitle>
             <CardDescription>
               Lea atentamente las instrucciones antes de comenzar la evaluación
             </CardDescription>
@@ -273,13 +273,13 @@ export function CompletarCuestionarioScreen() {
               </AlertDescription>
             </Alert>
 
-            <div className="flex gap-2 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row gap-2 pt-4">
               {/* Flujo Alternativo 2.A: estado = ACTIVO y presiona Cancelar */}
-              <Button variant="outline" className="flex-1" onClick={handleLogout}>
+              <Button variant="outline" className="w-full sm:flex-1" onClick={handleLogout}>
                 Cancelar
               </Button>
               <Button
-                className="flex-1"
+                className="w-full sm:flex-1"
                 disabled={isLoading}
                 onClick={() => cargarSiguienteBloque(cuestionarioDTO.id)}
               >
@@ -293,35 +293,35 @@ export function CompletarCuestionarioScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background pb-[env(safe-area-inset-bottom)]">
       {/* Header */}
-      <header className="bg-card border-b border-border sticky top-0 z-10">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-lg font-bold text-primary-foreground">CH</span>
+      <header className="bg-card border-b border-border sticky top-0 z-10 pt-[env(safe-area-inset-top)]">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-primary rounded-lg flex items-center justify-center">
+              <span className="text-base sm:text-lg font-bold text-primary-foreground">CH</span>
             </div>
-            <div>
-              <h1 className="font-semibold">Completar Cuestionario</h1>
+            <div className="min-w-0">
+              <h1 className="font-semibold text-sm sm:text-base truncate">Completar Cuestionario</h1>
               <p className="text-xs text-muted-foreground">
                 Bloque #{bloqueDTO?.nroBloque} {bloqueDTO?.esUltimo ? "(Último bloque)" : ""}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm">
-              <Clock className="h-4 w-4 text-muted-foreground" />
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+              <Clock className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
               <span className="font-mono">Máx: {cuestionarioDTO.tiempoMaxCompletar}</span>
             </div>
-            <Button variant="ghost" size="sm" onClick={handleLogout} title="Salir">
-              <LogOut className="h-4 w-4" />
+            <Button variant="ghost" size="sm" onClick={handleLogout} title="Salir" aria-label="Salir">
+              <LogOut className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
       </header>
 
       {/* Questions */}
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+      <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
         {errorMessage && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
@@ -332,11 +332,11 @@ export function CompletarCuestionarioScreen() {
         {bloqueDTO?.preguntas.map((pregunta, index) => (
           <Card key={pregunta.id}>
             <CardHeader>
-              <CardTitle className="text-base flex items-start gap-2">
-                <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded">
+              <CardTitle className="text-sm sm:text-base flex items-start gap-2 min-w-0">
+                <span className="bg-primary text-primary-foreground text-xs px-2 py-1 rounded shrink-0">
                   #{index + 1}
                 </span>
-                <span className="leading-relaxed">{pregunta.enunciado}</span>
+                <span className="leading-relaxed min-w-0 break-words">{pregunta.enunciado}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -352,14 +352,14 @@ export function CompletarCuestionarioScreen() {
                         key={item.id}
                         htmlFor={`p${pregunta.id}-i${item.id}`}
                         onClick={() => handleRespuesta(pregunta.id, item.id)}
-                        className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                        className={`flex items-center space-x-3 p-3 min-h-11 rounded-lg border cursor-pointer transition-colors ${
                           isSelected
                             ? "border-primary bg-primary/5"
                             : "border-border hover:bg-muted/50"
                         }`}
                       >
-                        <RadioGroupItem value={item.id.toString()} id={`p${pregunta.id}-i${item.id}`} />
-                        <span className="flex-1 text-sm font-normal">
+                        <RadioGroupItem value={item.id.toString()} id={`p${pregunta.id}-i${item.id}`} className="shrink-0" />
+                        <span className="flex-1 text-sm font-normal leading-snug break-words">
                           {item.descripcion}
                         </span>
                       </Label>
@@ -371,8 +371,8 @@ export function CompletarCuestionarioScreen() {
           </Card>
         ))}
 
-        <div className="flex justify-end gap-2 pt-4">
-          <Button onClick={handleSiguiente} disabled={isLoading}>
+        <div className="flex justify-end gap-2 pt-2 sm:pt-4">
+          <Button className="w-full sm:w-auto" onClick={handleSiguiente} disabled={isLoading}>
             {!bloqueDTO?.esUltimo ? (
               <>
                 {isLoading ? "Guardando..." : "Siguiente Bloque"}

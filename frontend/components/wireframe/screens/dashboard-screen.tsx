@@ -164,25 +164,25 @@ export function DashboardScreen() {
   ]
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Panel Principal</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Panel Principal</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Bienvenido al Sistema de Gestión de Evaluaciones de Perfiles (Capit@l Humano)
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat) => (
           <Card key={stat.label}>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-lg bg-muted ${stat.color}`}>
-                  <stat.icon className="h-6 w-6" />
+            <CardContent className="pt-2 sm:pt-4">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className={`p-2.5 sm:p-3 rounded-lg bg-muted shrink-0 ${stat.color}`}>
+                  <stat.icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                 </div>
-                <div>
-                  <p className="text-2xl font-bold">{stat.value}</p>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
+                <div className="min-w-0">
+                  <p className="text-xl sm:text-2xl font-bold">{stat.value}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">{stat.label}</p>
                 </div>
               </div>
             </CardContent>
@@ -196,15 +196,15 @@ export function DashboardScreen() {
           <CardDescription>Acceda directamente a cada una de las funcionalidades del sistema</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             {quickActions.map((action) => (
               <button
                 key={action.screen}
                 onClick={() => setCurrentScreen(action.screen)}
-                className="flex items-center gap-4 p-4 rounded-lg border border-border hover:bg-muted transition-colors text-left"
+                className="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-lg border border-border hover:bg-muted transition-colors text-left min-w-0"
               >
-                <div className="p-2 rounded-md bg-primary/10 text-primary">
-                  <action.icon className="h-5 w-5" />
+                <div className="p-2 rounded-md bg-primary/10 text-primary shrink-0">
+                  <action.icon className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <span className="font-medium text-sm">{action.label}</span>
               </button>

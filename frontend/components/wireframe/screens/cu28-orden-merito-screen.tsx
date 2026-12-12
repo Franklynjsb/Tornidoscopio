@@ -186,10 +186,10 @@ export function OrdenMeritoScreen() {
   )
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Emitir Orden de Mérito</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Emitir Orden de Mérito</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Busque un puesto, seleccione las fechas de evaluación y emita el listado de orden de mérito
         </p>
       </div>
@@ -246,9 +246,9 @@ export function OrdenMeritoScreen() {
                     />
                   </div>
                 </div>
-                <div className="flex gap-2 mt-4">
+                <div className="flex flex-wrap gap-2 mt-4">
                   <Button type="submit" disabled={isLoading}>
-                    <Search className="h-4 w-4 mr-2" />
+                    <Search className="h-4 w-4 mr-2" aria-hidden="true" />
                     {isLoading ? "Buscando..." : "Buscar"}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setCurrentScreen("dashboard")}>
@@ -345,19 +345,19 @@ export function OrdenMeritoScreen() {
       ) : (
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <Medal className="h-5 w-5 text-primary" />
-                  Orden de Mérito - {puestoSeleccionado?.nombre}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <CardTitle className="flex items-start sm:items-center gap-2">
+                  <Medal className="h-5 w-5 shrink-0 text-primary mt-0.5 sm:mt-0" aria-hidden="true" />
+                  <span className="break-words">Orden de Mérito - {puestoSeleccionado?.nombre}</span>
                 </CardTitle>
                 <CardDescription>
                   {puestoSeleccionado?.nombreEmpresa} | Fecha Evaluación:{" "}
                   {fechaSeleccionada === "TODAS" ? "TODAS" : formatearFecha(fechaSeleccionada)}
                 </CardDescription>
               </div>
-              <Button variant="outline" onClick={handleImprimir}>
-                <Printer className="h-4 w-4 mr-2" />
+              <Button variant="outline" className="w-full sm:w-auto shrink-0" onClick={handleImprimir}>
+                <Printer className="h-4 w-4 mr-2" aria-hidden="true" />
                 Imprimir
               </Button>
             </div>
@@ -551,9 +551,10 @@ export function OrdenMeritoScreen() {
               </Table>
             </div>
 
-            <div className="flex justify-end gap-2 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
               <Button
                 variant="outline"
+                className="w-full sm:w-auto"
                 onClick={() => {
                   setShowReporte(false)
                   setPuestoSeleccionado(null)
@@ -562,7 +563,7 @@ export function OrdenMeritoScreen() {
               >
                 Volver
               </Button>
-              <Button onClick={() => setCurrentScreen("dashboard")}>Salir</Button>
+              <Button className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")}>Salir</Button>
             </div>
           </CardContent>
         </Card>
