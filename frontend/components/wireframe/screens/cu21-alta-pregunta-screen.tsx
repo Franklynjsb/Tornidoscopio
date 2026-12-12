@@ -250,21 +250,21 @@ export function AltaPreguntaScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">
             Dar de Alta Pregunta
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Complete los datos de la pregunta y las ponderaciones de sus opciones de respuesta
           </p>
         </div>
-        <Button variant="outline" className="gap-2" onClick={handleGenerarConIA} disabled={isGeneratingIA || isSubmitting}>
+        <Button variant="outline" className="gap-2 w-full sm:w-auto shrink-0" onClick={handleGenerarConIA} disabled={isGeneratingIA || isSubmitting}>
           {isGeneratingIA ? (
-            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+            <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
           ) : (
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
           )}
           {isGeneratingIA ? "Generando con IA..." : "Generar con IA"}
         </Button>
@@ -414,7 +414,7 @@ export function AltaPreguntaScreen() {
                     {selectedOpcionRespuesta.items.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="font-mono text-center">{item.ordenVisualizacion}</TableCell>
-                        <TableCell>{item.descripcion}</TableCell>
+                        <TableCell className="whitespace-normal min-w-[140px]">{item.descripcion}</TableCell>
                         <TableCell>
                           <Input
                             type="number"
@@ -424,7 +424,7 @@ export function AltaPreguntaScreen() {
                             placeholder="0"
                             value={ponderaciones[item.id] || ""}
                             onChange={(e) => handlePonderacionChange(item.id, e.target.value)}
-                            className="w-full"
+                            className="w-full min-w-[80px]"
                           />
                         </TableCell>
                       </TableRow>
@@ -452,11 +452,11 @@ export function AltaPreguntaScreen() {
         </Card>
       </div>
 
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => setCurrentScreen("cu20-gestionar-preguntas")}>
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("cu20-gestionar-preguntas")}>
           Cancelar
         </Button>
-        <Button onClick={handleSubmit} disabled={isSubmitting}>
+        <Button className="w-full sm:w-auto" onClick={handleSubmit} disabled={isSubmitting}>
           {isSubmitting ? "Guardando..." : "Aceptar"}
         </Button>
       </div>

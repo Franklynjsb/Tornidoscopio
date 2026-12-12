@@ -202,10 +202,10 @@ export function AltaPuestoScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Dar de Alta Puesto</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Dar de Alta Puesto</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Complete los datos del puesto y sus competencias requeridas
         </p>
       </div>
@@ -291,8 +291,8 @@ export function AltaPuestoScreen() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex gap-2">
-              <div className="flex-1 space-y-2">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-2 sm:items-end">
+              <div className="flex-1 min-w-0 space-y-2">
                 <Label>Competencia</Label>
                 <Select
                   value={selectedIdCompetencia}
@@ -317,25 +317,26 @@ export function AltaPuestoScreen() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="w-32 space-y-2">
-                <Label>Puntaje Mín.</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  max="10"
-                  step="0.5"
-                  placeholder="0 - 10"
-                  value={puntajeMinimoRequerido}
-                  onChange={(e) => setPuntajeMinimoRequerido(e.target.value)}
-                />
-              </div>
-              <div className="flex items-end">
+              <div className="flex items-end gap-2">
+                <div className="flex-1 sm:w-32 space-y-2">
+                  <Label>Puntaje Mín.</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.5"
+                    placeholder="0 - 10"
+                    value={puntajeMinimoRequerido}
+                    onChange={(e) => setPuntajeMinimoRequerido(e.target.value)}
+                  />
+                </div>
                 <Button
                   type="button"
+                  aria-label="Agregar competencia"
                   onClick={handleAddCompetencia}
                   disabled={!selectedIdCompetencia || puntajeMinimoRequerido === ""}
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -383,11 +384,11 @@ export function AltaPuestoScreen() {
         </Card>
       </div>
 
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => setCurrentScreen("dashboard")} disabled={isSubmitting}>
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")} disabled={isSubmitting}>
           Cancelar
         </Button>
-        <Button onClick={handleSubmit} disabled={isSubmitting}>
+        <Button className="w-full sm:w-auto" onClick={handleSubmit} disabled={isSubmitting}>
           {isSubmitting ? "Guardando..." : "Aceptar"}
         </Button>
       </div>

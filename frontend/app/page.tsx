@@ -67,16 +67,16 @@ function WireframeContent() {
   }
 
   return (
-    <div className="flex h-screen flex-col md:flex-row overflow-hidden">
+    <div className="flex h-dvh flex-col md:flex-row overflow-hidden">
       {/* Barra superior en celulares (botón hamburguesa a la izquierda, alineado con el menú) */}
-      <header className="flex md:hidden items-center gap-3 border-b border-sidebar-border bg-sidebar px-3 py-3 text-sidebar-foreground">
+      <header className="flex shrink-0 md:hidden items-center gap-3 border-b border-sidebar-border bg-sidebar px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-sidebar-foreground">
         <button
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Abrir menú"
-          className="rounded-md p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground font-bold text-xs">
@@ -93,7 +93,7 @@ function WireframeContent() {
         onToggleDesktop={() => setDesktopMenuOpen((prev) => !prev)}
       />
 
-      <main className="flex-1 min-w-0 overflow-auto bg-background">
+      <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden bg-background pb-[env(safe-area-inset-bottom)]">
         {/* Botón hamburguesa en escritorio cuando el menú lateral está oculto */}
         {!desktopMenuOpen && (
           <div className="hidden md:flex items-center gap-2 border-b border-border bg-background px-4 py-2 sticky top-0 z-20">

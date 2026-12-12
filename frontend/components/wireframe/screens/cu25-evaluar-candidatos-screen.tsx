@@ -280,10 +280,10 @@ export function EvaluarCandidatosScreen() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 sm:p-6 space-y-5 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-foreground">Evaluar Candidatos</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Evaluar Candidatos</h1>
+        <p className="text-sm sm:text-base text-muted-foreground">
           Seleccione los candidatos a evaluar, asigne un puesto o función y genere sus cuestionarios con clave de ingreso
         </p>
       </div>
@@ -296,16 +296,19 @@ export function EvaluarCandidatosScreen() {
       )}
 
       {/* Stepper */}
-      <div className="flex items-center justify-center gap-4 py-4">
-        {["1. Buscar Candidatos", "2. Seleccionar Puesto", "3. Confirmar Cuestionarios"].map((label, i) => {
-          const stepKey = ["buscar-candidatos", "seleccionar-puesto", "confirmar"][i] as Step
-          const isActive = step === stepKey
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-4 py-2 sm:py-4">
+        {[
+          { short: "Candidatos", full: "1. Buscar Candidatos", key: "buscar-candidatos" as Step },
+          { short: "Puesto", full: "2. Seleccionar Puesto", key: "seleccionar-puesto" as Step },
+          { short: "Confirmar", full: "3. Confirmar Cuestionarios", key: "confirmar" as Step },
+        ].map((item, i) => {
+          const isActive = step === item.key
           const isPast = ["buscar-candidatos", "seleccionar-puesto", "confirmar"].indexOf(step) > i
 
           return (
-            <div key={label} className="flex items-center gap-2">
+            <div key={item.key} className="flex items-center gap-1.5 sm:gap-2">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                className={`w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-full flex items-center justify-center text-xs sm:text-sm font-medium ${
                   isActive
                     ? "bg-primary text-primary-foreground"
                     : isPast
@@ -315,8 +318,11 @@ export function EvaluarCandidatosScreen() {
               >
                 {isPast ? "✓" : i + 1}
               </div>
-              <span className={`text-sm ${isActive ? "font-medium" : "text-muted-foreground"}`}>{label}</span>
-              {i < 2 && <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+              <span className={`text-xs sm:text-sm ${isActive ? "font-medium" : "text-muted-foreground"}`}>
+                <span className="sm:hidden">{item.short}</span>
+                <span className="hidden sm:inline">{item.full}</span>
+              </span>
+              {i < 2 && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
             </div>
           )
         })}
@@ -324,7 +330,7 @@ export function EvaluarCandidatosScreen() {
 
       {/* Step 1: Buscar Candidatos (PantallaBusquedaCandidatos) */}
       {step === "buscar-candidatos" && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Búsqueda de Candidatos</CardTitle>
@@ -340,7 +346,7 @@ export function EvaluarCandidatosScreen() {
                 }}
                 className="space-y-4"
               >
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-2">
                   <div className="space-y-2">
                     <Label>Apellido</Label>
                     <Input
@@ -590,29 +596,30 @@ export function EvaluarCandidatosScreen() {
       )}
 
       {/* Navigation */}
-      <div className="flex justify-between">
+      <div className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
         <div>
           {step !== "buscar-candidatos" && (
-            <Button variant="outline" onClick={handlePrevStep}>
-              <ChevronLeft className="h-4 w-4 mr-2" />
+            <Button variant="outline" className="w-full sm:w-auto" onClick={handlePrevStep}>
+              <ChevronLeft className="h-4 w-4 mr-2" aria-hidden="true" />
               Anterior
             </Button>
           )}
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setCurrentScreen("dashboard")}>
+        <div className="flex flex-col-reverse sm:flex-row gap-2">
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => setCurrentScreen("dashboard")}>
             Cancelar
           </Button>
           {step !== "confirmar" ? (
             <Button
+              className="w-full sm:w-auto"
               onClick={handleNextStep}
               disabled={step === "buscar-candidatos" && candidatosSeleccionados.length === 0}
             >
               Siguiente
-              <ChevronRight className="h-4 w-4 ml-2" />
+              <ChevronRight className="h-4 w-4 ml-2" aria-hidden="true" />
             </Button>
           ) : (
-            <Button onClick={handleFinalizar}>Finalizar</Button>
+            <Button className="w-full sm:w-auto" onClick={handleFinalizar}>Finalizar</Button>
           )}
         </div>
       </div>
@@ -737,9 +744,9 @@ export function EvaluarCandidatosScreen() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-              <FileSpreadsheet className="h-5 w-5 text-green-600" />
-              <span className="text-sm font-mono">
+            <div className="flex items-center gap-2 p-3 bg-muted rounded-lg min-w-0">
+              <FileSpreadsheet className="h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+              <span className="text-sm font-mono break-all">
                 aaaa-mm-dd-hh-mm-{puestoSeleccionado?.nombre.replace(/ /g, "_")}.xls
               </span>
             </div>

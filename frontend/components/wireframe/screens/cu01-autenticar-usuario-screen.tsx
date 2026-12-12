@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { AlertCircle, User, ClipboardList } from "lucide-react"
+import { AlertCircle, User, ClipboardList, Eye, EyeOff } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 
 // Alineado con enum TipoDocumento en DiagramaDeClases.puml
@@ -22,6 +22,7 @@ export function AutenticarUsuarioScreen() {
   // GestorAutenticacion.loginConsultor(u: String, p: String): Boolean
   const [usuario, setUsuario] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
   // GestorAutenticacion.loginCandidato(t: TipoDocumento, d: String, c: String): Boolean
   const [tipoDocumento, setTipoDocumento] = useState<TipoDocumento | "">("")
@@ -102,13 +103,13 @@ export function AutenticarUsuarioScreen() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-muted to-background p-4">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-muted to-background p-3 sm:p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center space-y-2">
-          <div className="mx-auto w-16 h-16 bg-primary rounded-xl flex items-center justify-center mb-2">
-            <span className="text-2xl font-bold text-primary-foreground">CH</span>
+          <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 bg-primary rounded-xl flex items-center justify-center mb-1 sm:mb-2">
+            <span className="text-xl sm:text-2xl font-bold text-primary-foreground">CH</span>
           </div>
-          <CardTitle className="text-2xl">Capit@l Humano</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl">Capit@l Humano</CardTitle>
           <CardDescription>
             Sistema de Gestión de Evaluaciones de Perfiles
           </CardDescription>
@@ -122,14 +123,20 @@ export function AutenticarUsuarioScreen() {
             }}
             className="w-full"
           >
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="consultor" className="flex items-center gap-2">
-                <User className="h-4 w-4" />
-                Usuario Consultor
+            <TabsList className="grid w-full grid-cols-2 h-auto mb-5 sm:mb-6">
+              <TabsTrigger
+                value="consultor"
+                className="flex items-center justify-center gap-1.5 py-2 px-2 text-xs sm:text-sm whitespace-normal text-center leading-tight min-h-10"
+              >
+                <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Usuario Consultor</span>
               </TabsTrigger>
-              <TabsTrigger value="candidato" className="flex items-center gap-2">
-                <ClipboardList className="h-4 w-4" />
-                Realizar Cuestionario
+              <TabsTrigger
+                value="candidato"
+                className="flex items-center justify-center gap-1.5 py-2 px-2 text-xs sm:text-sm whitespace-normal text-center leading-tight min-h-10"
+              >
+                <ClipboardList className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Realizar Cuestionario</span>
               </TabsTrigger>
             </TabsList>
 
@@ -155,14 +162,32 @@ export function AutenticarUsuarioScreen() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password">Contraseña *</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="********"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    maxLength={20}
-                  />
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="********"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      maxLength={20}
+                      autoComplete="current-password"
+                      className="pr-11"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      aria-pressed={showPassword}
+                      title={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                      className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                   <p className="text-xs text-muted-foreground">Máximo 20 caracteres</p>
                 </div>
 
